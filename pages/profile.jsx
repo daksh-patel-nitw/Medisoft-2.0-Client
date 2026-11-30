@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Divider, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Divider, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import Link from 'next/link';
 import CardActionButton from '../components/CardActionButton';
+import CountryField from '../components/CountryField';
+import { DEFAULT_COUNTRY, findCountry } from '../utils/countries';
 import WorkingDaysPicker from '../components/WorkingDaysPicker';
 import { apis } from '../services/commonServices';
 import { toDateInput, validators } from '../utils/memberValidation';
@@ -13,11 +15,12 @@ const MAX_QUESTIONS = 20;
 
 // The fields every member can edit, with the rule each must pass.
 const CONTACT_FIELDS = [
-  { key: 'mobile', label: 'Mobile', validate: validators.mobile, inputMode: 'numeric' },
+  { key: 'country', label: 'Country', country: true },
+  { key: 'mobile', label: 'Mobile', validate: validators.mobile, inputMode: 'numeric', mobile: true },
   { key: 'email', label: 'Email', validate: validators.email },
   { key: 'address', label: 'Address', validate: validators.address, wide: true },
   { key: 'city', label: 'City', validate: validators.city },
-  { key: 'pincode', label: 'Pincode', validate: validators.pincode, inputMode: 'numeric' },
+  { key: 'pincode', label: 'Postal code', validate: validators.pincode, postal: true },
 ];
 
 const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -32,6 +35,7 @@ function ProfileForm({ profile, onSaved }) {
 
   // what the form holds now; `profile` (from the server) is what it is compared with to find the changes
   const [values, setValues] = useState(() => ({
+    country: profile.country ?? DEFAULT_COUNTRY,
     mobile: profile.mobile ?? '',
     email: profile.email ?? '',
     address: profile.address ?? '',
@@ -52,7 +56,7 @@ function ProfileForm({ profile, onSaved }) {
 
   const errors = useMemo(() => {
     const out = {};
-    for (const f of CONTACT_FIELDS) out[f.key] = f.validate(values[f.key]);
+    for (const f of CONTACT_FIELDS) out[f.key] = f.validate ? f.validate(values[f.key], values) : '';
     if (doctor) {
       if (doctor.opd) out.opd_charge = validators.positive(values.opd_charge);
       if (doctor.ipd) out.ipd_charge = validators.positive(values.ipd_charge);
@@ -66,7 +70,12 @@ function ProfileForm({ profile, onSaved }) {
   const changes = useMemo(() => {
     const out = {};
     for (const f of CONTACT_FIELDS) {
-      if (String(values[f.key]).trim() !== String(profile[f.key] ?? '')) out[f.key] = String(values[f.key]).trim();
+      const before = f.key === 'country' ? profile.country ?? DEFAULT_COUNTRY : String(profile[f.key] ?? '');
+      if (String(values[f.key]).trim() !== before) out[f.key] = String(values[f.key]).trim();
+    }
+    // The country, the mobile number and the postal code are checked together on the server, so changing any one sends all three.
+    if ('country' in out || 'mobile' in out || 'pincode' in out) {
+      for (const key of ['country', 'mobile', 'pincode']) out[key] = String(values[key]).trim();
     }
     if (doctor) {
       if (doctor.opd && values.opd_charge.trim() !== String(doctor.opd_charge ?? '')) out.opd_charge = values.opd_charge.trim();
@@ -134,16 +143,25 @@ function ProfileForm({ profile, onSaved }) {
       <Grid container spacing={2}>
         {CONTACT_FIELDS.map((f) => (
           <Grid key={f.key} size={{ xs: 12, sm: f.wide ? 12 : 6 }}>
-            <TextField
-              fullWidth
-              size="small"
-              label={f.label}
-              value={values[f.key]}
-              onChange={set(f.key)}
-              error={submitted && Boolean(errors[f.key])}
-              helperText={showError(f.key)}
-              slotProps={{ htmlInput: { inputMode: f.inputMode } }}
-            />
+            {f.country ? (
+              <CountryField value={values.country} onChange={(code) => setValues((prev) => ({ ...prev, country: code }))} />
+            ) : (
+              <TextField
+                fullWidth
+                size="small"
+                label={f.postal ? findCountry(values.country)?.postalLabel ?? f.label : f.label}
+                value={values[f.key]}
+                onChange={set(f.key)}
+                error={submitted && Boolean(errors[f.key])}
+                helperText={submitted && errors[f.key] ? errors[f.key] : f.mobile ? findCountry(values.country)?.mobileHint ?? ' ' : f.postal ? findCountry(values.country)?.postalHint ?? ' ' : ' '}
+                slotProps={{
+                  htmlInput: { inputMode: f.inputMode },
+                  ...(f.mobile && findCountry(values.country)?.dial && {
+                    input: { startAdornment: <InputAdornment position="start">{findCountry(values.country).dial}</InputAdornment> },
+                  }),
+                }}
+              />
+            )}
           </Grid>
         ))}
       </Grid>

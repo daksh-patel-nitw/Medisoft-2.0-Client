@@ -3,7 +3,7 @@ import { TextField, Box, Typography, Button, Skeleton } from '@mui/material';
 import { apis } from '../services/commonServices';
 import CardActionButton from './CardActionButton';
 import DoctorPicker from './DoctorPicker';
-import { browserTimeZone, todayInputValue, zonedTimeToUtc } from '../utils/timeZone';
+import { activeTimeZone, todayInputValue, zonedTimeToUtc } from '../utils/timeZone';
 
 /**
  * The API calls the booking flow needs. By default it uses the reception
@@ -81,7 +81,7 @@ export default function AppointmentBooking({ patientId, onBooked, api = receptio
         pid: patientId,
         did: doctor.did,
         schedule_date: zonedTimeToUtc(date, slot, doctor.timezone).toISOString(),
-        userTimezone: browserTimeZone(),
+        userTimezone: activeTimeZone(),
       });
       onBooked?.();
     } catch (error) {

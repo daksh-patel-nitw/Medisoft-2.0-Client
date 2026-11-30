@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Grid from '@mui/material/Grid2';
-import { Card, CardContent, Box, TextField, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio, FormHelperText } from '@mui/material';
+import { Card, CardContent, Box, TextField, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio, FormHelperText, InputAdornment } from '@mui/material';
 import { apis } from '../services/commonServices';
 import CardActionButton from './CardActionButton';
+import CountryField from './CountryField';
+import { DEFAULT_COUNTRY, findCountry } from '../utils/countries';
+import { validators } from '../utils/memberValidation';
 
 // The rules below mirror the API's validators (createAddNewMemberDTO in the
 // server's member.dto.ts) so the user sees a problem next to the field.
@@ -20,11 +23,13 @@ const COMMON_FIELDS = [
   { key: 'lname', label: 'Last name', required: true, test: NAME, message: NAME_MESSAGE },
   { key: 'gender', label: 'Gender', required: true, kind: 'gender' },
   { key: 'dob', label: 'Date of birth', required: true, kind: 'date' },
-  { key: 'mobile', label: 'Mobile', required: true, test: /^\d{10}$/, message: '10 digits', inputMode: 'numeric' },
+  { key: 'country', label: 'Country', required: true, kind: 'country' },
+  // the mobile number and the postal code are checked against the chosen country (utils/countries.js)
+  { key: 'mobile', label: 'Mobile', required: true, kind: 'mobile', validate: validators.mobile, inputMode: 'numeric' },
   { key: 'email', label: 'Email', required: true, test: EMAIL, message: 'Enter a valid email' },
   { key: 'address', label: 'Address', required: true, test: ADDRESS, message: 'Letters, numbers, spaces and , . - only' },
   { key: 'city', label: 'City', required: true, test: CITY, message: 'Letters only (no spaces)' },
-  { key: 'pincode', label: 'Pincode', required: true, test: /^\d{6}$/, message: '6 digits', inputMode: 'numeric' },
+  { key: 'pincode', label: 'Postal code', required: true, kind: 'postal', validate: validators.pincode },
 ];
 
 const PATIENT_FIELDS = [
@@ -40,7 +45,7 @@ const EMPLOYEE_FIELDS = [];
 const today = () => new Date().toISOString().split('T')[0];
 
 function initialValues(fields) {
-  return Object.fromEntries(fields.map((f) => [f.key, '']));
+  return Object.fromEntries(fields.map((f) => [f.key, f.key === 'country' ? DEFAULT_COUNTRY : '']));
 }
 
 function validate(fields, values) {
@@ -51,6 +56,10 @@ function validate(fields, values) {
       if (f.required) errors[f.key] = 'Required';
     } else if (f.kind === 'date') {
       if (v > today()) errors[f.key] = 'Cannot be in the future';
+      else if (v < '1900-01-01') errors[f.key] = 'Cannot be before 1900';
+    } else if (f.validate) {
+      const message = f.validate(v, values);
+      if (message) errors[f.key] = message;
     } else if (f.test && !f.test.test(v)) {
       errors[f.key] = f.message;
     }
@@ -95,7 +104,8 @@ export default function MemberRegistrationForm({ kind }) {
     try {
       // The server replies with its own message (including the new id) as a toast.
       await apis.postRequest(isPatient ? '/reception/addPatient' : '/reception/addEmployee', payload);
-      setValues(initialValues(fields));
+      // a clinic usually registers people of one country in a row, so the country stays
+      setValues({ ...initialValues(fields), country: values.country });
     } catch (error) {
       // Already toasted by the http client; keep the form so nothing is lost.
     }
@@ -115,19 +125,37 @@ export default function MemberRegistrationForm({ kind }) {
         </FormControl>
       );
     }
+    if (f.kind === 'country') {
+      return (
+        <CountryField
+          value={values.country}
+          onChange={(code) => set('country', code)}
+          error={Boolean(errors.country)}
+          helperText={errors.country || ' '}
+        />
+      );
+    }
+    const country = findCountry(values.country);
+    // the hint under the field says what the chosen country expects
+    const hint = f.kind === 'mobile' ? country?.mobileHint : f.kind === 'postal' ? country?.postalHint : '';
+    const label = f.kind === 'postal' ? country?.postalLabel ?? f.label : f.label;
     return (
       <TextField
         fullWidth
         size="small"
-        label={f.label}
+        label={label}
         type={f.kind === 'date' ? 'date' : 'text'}
         value={values[f.key]}
         onChange={(e) => set(f.key, e.target.value)}
         error={Boolean(errors[f.key])}
-        helperText={errors[f.key] || ' '}
+        helperText={errors[f.key] || hint || ' '}
         slotProps={{
-          ...(f.kind === 'date' && { inputLabel: { shrink: true }, htmlInput: { max: today() } }),
+          ...(f.kind === 'date' && { inputLabel: { shrink: true }, htmlInput: { max: today(), min: '1900-01-01' } }),
           ...(f.inputMode && { htmlInput: { inputMode: f.inputMode } }),
+          ...(f.kind === 'mobile' && country?.dial && {
+            inputLabel: { shrink: true },
+            input: { startAdornment: <InputAdornment position="start">{country.dial}</InputAdornment> },
+          }),
         }}
       />
     );

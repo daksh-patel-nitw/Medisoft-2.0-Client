@@ -4,9 +4,14 @@ import { useRouter } from 'next/router';
 import useDrawerStore from '../store/useDrawerStore';
 import { getSidebarMenu, getStandaloneMenu, SIDEBAR_GROUPS } from '../utils/sidebarConfig';
 import { createAppTheme, getThemeKeyForRole } from '../utils/themes.util';
+import { clearSessionStorage } from '../utils/localPrefs';
+import useThemeStore from '../store/useThemeStore';
+import useTimeZoneStore from '../store/useTimeZoneStore';
+import ThemeMenu from './ThemeMenu';
+import TimeZoneMenu from './TimeZoneMenu';
 import {
   Box, Drawer as MuiDrawer, AppBar as MuiAppBar, Toolbar, List, CssBaseline,
-  Typography, Divider, IconButton, ListItem, ListItemButton, ListItemIcon,
+  Typography, Divider, IconButton, Button, ListItem, ListItemButton, ListItemIcon,
   ListItemText, Tooltip, useMediaQuery, Collapse, Breadcrumbs
 } from '@mui/material';
 
@@ -18,6 +23,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import LogoutIcon from '@mui/icons-material/Logout';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import * as Icons from '@mui/icons-material';
 import useRefreshStore from '../store/useRefreshStore';
 import { apis } from '../services/commonServices';
@@ -128,8 +134,19 @@ export default function DashboardLayout({ children, currentUser }) {
   // ==========================================
   // 2. DYNAMICALLY GENERATE THE THEME
   // ==========================================
-  const themeKey = getThemeKeyForRole(currentUser?.role);
-  const dynamicTheme = React.useMemo(() => createAppTheme(themeKey), [themeKey]);
+  // The theme is the member's own choice if they made one, else the default of their role (by role NAME: the API sends
+  // `roleName`; `role` is an id). The choice (light/dark and color) is kept in this browser per member, see useThemeStore.
+  const themeMode = useThemeStore((state) => state.mode);
+  const themeAccent = useThemeStore((state) => state.accent);
+  const roleThemeKey = getThemeKeyForRole(currentUser?.roleName);
+  const themeKey = themeAccent !== 'auto' ? themeAccent : roleThemeKey;
+  const dynamicTheme = React.useMemo(() => createAppTheme(themeKey, themeMode), [themeKey, themeMode]);
+
+  // Once the member is known: load their saved theme from this browser and their saved time zone from the account.
+  React.useEffect(() => {
+    useThemeStore.getState().load(currentUser?.mid);
+    useTimeZoneStore.getState().setTimezone(currentUser?.timezone);
+  }, [currentUser?.mid, currentUser?.timezone]);
 
   const handleDrawerToggle = () => {
     isSmallScreen ? setMobileOpen(!mobileOpen) : toggleDrawer();
@@ -157,7 +174,7 @@ export default function DashboardLayout({ children, currentUser }) {
   // 4. LOGOUT LOGIC
   // ==========================================
   const handleLogout = async () => {
-    localStorage.clear();
+    clearSessionStorage(); // keeps the member's saved theme
     await apis.postRequest('/auth/logout');
     router.replace('/auth/login');
   };
@@ -269,6 +286,24 @@ export default function DashboardLayout({ children, currentUser }) {
             </Typography>
 
             {/* Action Buttons */}
+            {/* User guide: a public page (works without login), opened in its own tab so the member keeps their place here. */}
+            <Tooltip title="Open the user guide (Docs)">
+              <Button
+                color="inherit"
+                component="a"
+                href="/docs"
+                target="_blank"
+                rel="noopener"
+                startIcon={<MenuBookIcon />}
+                sx={{ mr: 1 }}
+                aria-label="Docs"
+              >
+                Docs
+              </Button>
+            </Tooltip>
+            <TimeZoneMenu />
+            <ThemeMenu roleThemeKey={roleThemeKey} />
+
             <Tooltip title="Refresh Data">
               {/* The button disables and spins its icon while refreshing */}
               <IconButton

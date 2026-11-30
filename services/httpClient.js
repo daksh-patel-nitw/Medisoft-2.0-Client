@@ -2,6 +2,7 @@ import axios from 'axios';
 import { toast } from "react-toastify";
 import useApiLoadingStore from "../store/useApiLoadingStore";
 import { apiBase } from "./apiBase";
+import { clearSessionStorage } from "../utils/localPrefs";
 
 const baseURL = apiBase();
 
@@ -48,7 +49,7 @@ const applyInterceptors = (axiosInstance) => {
         // they fall through to the standard toast below and the user stays
         // on the page instead of being bounced to the login screen.
         if (error.response.status === 401 && !window.location.pathname.startsWith("/auth/")) {
-          localStorage.clear();
+          clearSessionStorage(); // keeps the member's saved theme
           console.log("In error: ",error,"\n");
           toast.error(error.response.data?.message || "Session expired. Please log in again.");
           

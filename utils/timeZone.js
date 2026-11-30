@@ -1,7 +1,31 @@
 // Helpers for working with a doctor's timezone (slot times are stored as "HH:mm" in the doctor's zone).
 
-/** The browser's own IANA timezone, e.g. "Asia/Kolkata" - sent to the API as `userTimezone` / `timeZone`. */
+import useTimeZoneStore from '../store/useTimeZoneStore';
+
+/** The browser's own IANA timezone, e.g. "Asia/Kolkata". */
 export const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/**
+ * The time zone to use for the signed-in member: the one they chose in the top bar, else this device's.
+ * This is what is sent to the API as `userTimezone` / `timeZone`. (Call it when needed, not at module load.)
+ */
+export const activeTimeZone = () => useTimeZoneStore.getState().timezone || browserTimeZone();
+
+/** Every time zone the browser knows (always including UTC), for the time zone picker. */
+export function allTimeZones() {
+  const zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [browserTimeZone()];
+  return zones.includes('UTC') ? zones : [...zones, 'UTC'];
+}
+
+/** "Asia/Kolkata (GMT+5:30)": the zone's name with its offset from UTC right now. */
+export function timeZoneLabel(timeZone) {
+  try {
+    const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName');
+    return `${timeZone.replace(/_/g, ' ')}${part ? ` (${part.value})` : ''}`;
+  } catch {
+    return timeZone;
+  }
+}
 
 // How far ahead of UTC a timezone is at a given instant, in milliseconds.
 function zoneOffsetMs(utcMs, timeZone) {

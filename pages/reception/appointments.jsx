@@ -6,7 +6,7 @@ import useRefreshStore from '../../store/useRefreshStore';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import DataTable from '../../components/DataTable';
 import VitalsDialog from '../../components/VitalsDialog';
-import { browserTimeZone } from '../../utils/timeZone';
+import { activeTimeZone } from '../../utils/timeZone';
 import { PAGE_ACCESS } from '../../utils/pageAccess';
 
 const ROWS_PER_PAGE_OPTIONS = [10, 20];
@@ -42,7 +42,7 @@ export default function TodaysAppointmentsPage({ currentUser }) {
     let cancelled = false;
     const load = async () => {
       try {
-        const data = await apis.getRequest('/reception/r2patients', { dep, timeZone: browserTimeZone() });
+        const data = await apis.getRequest('/reception/r2patients', { dep, timeZone: activeTimeZone() });
         if (!cancelled) setRows(data || []);
       } catch (error) {
         if (!cancelled) setRows([]);
@@ -71,7 +71,7 @@ export default function TodaysAppointmentsPage({ currentUser }) {
     const { _id } = toCancel;
     setToCancel(null);
     try {
-      await apis.deleteRequest(`/reception/deleteAppointment?id=${encodeURIComponent(_id)}&userTimezone=${encodeURIComponent(browserTimeZone())}`);
+      await apis.deleteRequest(`/reception/deleteAppointment?id=${encodeURIComponent(_id)}&userTimezone=${encodeURIComponent(activeTimeZone())}`);
       setReloadKey((k) => k + 1);
     } catch (error) {
       // Already toasted by the http client.

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, MenuItem, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { toDateInput, validators } from '../utils/memberValidation';
 import useDegreesStore from '../store/useDegreesStore';
+import CountryField from './CountryField';
+import { DEFAULT_COUNTRY, findCountry } from '../utils/countries';
 
 // Every field reception may correct, with its rule. `only` limits a field to one kind of member.
 const FIELDS = [
@@ -11,11 +13,12 @@ const FIELDS = [
   { key: 'lname', label: 'Last name', validate: validators.name, size: 4 },
   { key: 'dob', label: 'Date of birth', type: 'date', validate: validators.dob, size: 6 },
   { key: 'gender', label: 'Gender', select: true, size: 6 },
-  { key: 'mobile', label: 'Mobile', validate: validators.mobile, size: 6, inputMode: 'numeric' },
+  { key: 'country', label: 'Country', country: true, size: 6 },
+  { key: 'mobile', label: 'Mobile', validate: validators.mobile, size: 6, inputMode: 'numeric', mobile: true },
   { key: 'email', label: 'Email', validate: validators.email, size: 6 },
   { key: 'address', label: 'Address', validate: validators.address, size: 12 },
   { key: 'city', label: 'City', validate: validators.city, size: 6 },
-  { key: 'pincode', label: 'Pincode', validate: validators.pincode, size: 6, inputMode: 'numeric' },
+  { key: 'pincode', label: 'Postal code', validate: validators.pincode, size: 6, postal: true },
   { key: 'allergy', label: 'Allergy', validate: validators.note, only: 'pat', size: 6, optional: true },
   { key: 'conditions', label: 'Medical conditions', validate: validators.note, only: 'pat', size: 6, optional: true },
   { key: 'others', label: 'Others', validate: validators.note, only: 'pat', size: 12, optional: true },
@@ -34,6 +37,7 @@ const GENDERS = [
 // what the form starts with, from the row (dates as YYYY-MM-DD, numbers as text)
 const initialValue = (row, key) => {
   if (key === 'dob') return toDateInput(row.dob);
+  if (key === 'country') return row.country || DEFAULT_COUNTRY;
   return row[key] == null ? '' : String(row[key]);
 };
 
@@ -60,13 +64,18 @@ export default function MemberEditDialog({ row, onSave, onCancel }) {
   }, [loadDegrees]);
 
   const errors = Object.fromEntries(
-    fields.map((f) => [f.key, f.select ? '' : f.optional && String(values[f.key]).trim() === '' ? '' : f.validate(values[f.key])]),
+    fields.map((f) => [f.key, f.select || f.country ? '' : f.optional && String(values[f.key]).trim() === '' ? '' : f.validate(values[f.key], values)]),
   );
 
   const changes = {};
   for (const f of fields) {
     const now = String(values[f.key]).trim();
     if (now !== initialValue(row, f.key)) changes[f.key] = now;
+  }
+  // The country, the mobile number and the postal code are checked together on the server (the number and the code
+  // only mean something for a country), so changing any one of them sends all three.
+  if ('country' in changes || 'mobile' in changes || 'pincode' in changes) {
+    for (const key of ['country', 'mobile', 'pincode']) changes[key] = String(values[key]).trim();
   }
   const changedKeys = Object.keys(changes);
 
@@ -87,7 +96,13 @@ export default function MemberEditDialog({ row, onSave, onCancel }) {
         <Grid container spacing={2} sx={{ pt: 1 }}>
           {fields.map((f) => (
             <Grid key={f.key} size={{ xs: 12, sm: f.size }}>
-              {f.degree ? (
+              {f.country ? (
+                <CountryField
+                  value={values.country}
+                  onChange={(code) => setValues((prev) => ({ ...prev, country: code }))}
+                  helperText={' '}
+                />
+              ) : f.degree ? (
                 <Autocomplete
                   size="small"
                   options={degrees}
@@ -109,12 +124,18 @@ export default function MemberEditDialog({ row, onSave, onCancel }) {
                 size="small"
                 select={f.select}
                 type={f.type}
-                label={f.label}
+                label={f.postal ? findCountry(values.country)?.postalLabel ?? f.label : f.label}
                 value={values[f.key]}
                 onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
                 error={submitted && Boolean(errors[f.key])}
-                helperText={submitted && errors[f.key] ? errors[f.key] : ' '}
-                slotProps={{ inputLabel: { shrink: true }, htmlInput: f.inputMode ? { inputMode: f.inputMode } : undefined }}
+                helperText={submitted && errors[f.key] ? errors[f.key] : f.mobile ? findCountry(values.country)?.mobileHint ?? ' ' : f.postal ? findCountry(values.country)?.postalHint ?? ' ' : ' '}
+                slotProps={{
+                  inputLabel: { shrink: true },
+                  htmlInput: f.inputMode ? { inputMode: f.inputMode } : undefined,
+                  ...(f.mobile && findCountry(values.country)?.dial && {
+                    input: { startAdornment: <InputAdornment position="start">{findCountry(values.country).dial}</InputAdornment> },
+                  }),
+                }}
               >
                 {f.select && GENDERS.map((g) => (
                   <MenuItem key={g.value} value={g.value}>

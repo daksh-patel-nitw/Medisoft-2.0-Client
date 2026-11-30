@@ -9,7 +9,7 @@ import PatientFinder from '../../components/PatientFinder';
 import DoctorPicker from '../../components/DoctorPicker';
 import CardActionButton from '../../components/CardActionButton';
 import RoomCategoryDetails from '../../components/RoomCategoryDetails';
-import { browserTimeZone, todayInputValue, zonedTimeToUtc } from '../../utils/timeZone';
+import { activeTimeZone, todayInputValue, zonedTimeToUtc } from '../../utils/timeZone';
 import { PAGE_ACCESS } from '../../utils/pageAccess';
 
 // An <input type="datetime-local"> value (YYYY-MM-DDTHH:mm) for a Date, in the browser's own time zone.
@@ -103,14 +103,14 @@ function AdmitStep({ patient, onBack, onAdmitted }) {
       if (current?.since && admit_date.getTime() < new Date(current.since).getTime()) return toast.error('The shift cannot be earlier than the time the current admission began.');
     } else {
       // today -> right now; a later day -> the start of that day in the browser's timezone
-      admit_date = admitDate === todayInputValue() ? new Date() : zonedTimeToUtc(admitDate, '00:00', browserTimeZone());
+      admit_date = admitDate === todayInputValue() ? new Date() : zonedTimeToUtc(admitDate, '00:00', activeTimeZone());
     }
     try {
       await apis.postRequest('/room/prescription', {
         did: doctor.did,
         patient_id: patient.pid,
         room_id: roomId,
-        userTimezone: browserTimeZone(),
+        userTimezone: activeTimeZone(),
         admit_date: admit_date.toISOString(),
         type: shifting ? 's' : 'a',
       });

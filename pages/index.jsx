@@ -60,6 +60,9 @@ const LandingPage = () => {
             <Link href="/lab-tests" passHref>
               <Button color="primary">Lab Tests</Button>
             </Link>
+            <Link href="/docs" passHref>
+              <Button color="primary">Docs</Button>
+            </Link>
           </Stack>
 
           <Link href="/auth/login" passHref>
