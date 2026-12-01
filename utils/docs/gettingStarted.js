@@ -1,5 +1,5 @@
 // User guide text: Getting Started (public pages, signing in, the top bar and the profile screen).
-// Every `items` list matches the numbered boxes in the screenshot of the same name (see scripts/docs-screenshots/manifests).
+// Every `items` list describes the controls on the screenshot of the same name (read top to bottom, left to right).
 
 const PASSWORD_RULE_TEXT = 'It must be 8 to 16 characters long and contain a capital letter, a small letter, a digit and one of these signs: @ # $ *.';
 
@@ -26,7 +26,7 @@ const gettingStarted = {
       ],
       steps: [
         'Scroll down to read about the doctors, pharmacy and laboratory.',
-        'Press Login (5) when you are ready to sign in.',
+        'Press Login when you are ready to sign in.',
       ],
       tips: ['Nothing on this page changes any hospital record. Patient and staff screens only appear after you log in.'],
     },
@@ -43,10 +43,10 @@ const gettingStarted = {
         { n: 4, kind: 'link', label: 'Forgot password?', text: 'Opens the page where you can get a new password by email.' },
       ],
       steps: [
-        'Type your username (1) and your password (2).',
-        'Press Login (3).',
+        'Type your username and your password.',
+        'Press Login.',
         'If this is your very first sign-in with a temporary password, you are taken to the "Set Your Password" page (see First Login).',
-        'If you cannot remember your password, press Forgot password? (4).',
+        'If you cannot remember your password, press Forgot password?.',
       ],
       tips: [
         'An account that has been locked by an administrator or by reception cannot sign in until it is unlocked. Ask them to unlock it.',
@@ -65,7 +65,7 @@ const gettingStarted = {
         { n: 3, kind: 'link', label: 'Back to login', text: 'Returns to the sign-in page without changing anything.' },
       ],
       steps: [
-        'Type your member ID or email (1) and press Next (2).',
+        'Type your member ID or email and press Next.',
         'Step 2, "Enter the code": open your email, type the 6-digit code and continue. The code works for 10 minutes. If it has not arrived, wait for the countdown to finish and press Resend code.',
         'Step 3, "New password": type your new password twice and save. ' + PASSWORD_RULE_TEXT,
         'Press Go to login and sign in with the new password.',
@@ -88,7 +88,7 @@ const gettingStarted = {
         { n: 4, kind: 'link', label: 'Forgot password?', text: 'Opens the password reset page if you have lost the temporary password.' },
       ],
       steps: [
-        'Sign in as usual with your username (1) and the temporary password (2), then press Login (3).',
+        'Sign in as usual with your username and the temporary password, then press Login.',
         'On the "Set your password" page, type the temporary password again in "Current password".',
         'Type your new password in "New password" and again in "Confirm new password". ' + PASSWORD_RULE_TEXT + ' It must also be different from the temporary one.',
         'Check the "Timezone" box. It is filled in from your device. Change it if it is wrong, so times in MediSoft match your clock.',
@@ -108,7 +108,7 @@ const gettingStarted = {
       items: [
         { n: 1, kind: 'button', label: 'Return to Home Now', text: 'Takes you to the home page straight away instead of waiting.' },
       ],
-      steps: ['Press Return to Home Now (1), or just wait a few seconds.'],
+      steps: ['Press Return to Home Now, or just wait a few seconds.'],
       tips: ['If you need this screen for your work, ask an administrator to change your role or the permissions of your role (see Admin).'],
     },
     {
@@ -123,7 +123,7 @@ const gettingStarted = {
         { n: 3, kind: 'button', label: 'Previous page (left arrow)', text: 'Shows the earlier names in the list. It is greyed out on the first page.' },
         { n: 4, kind: 'button', label: 'Next page (right arrow)', text: 'Shows the next names in the list. It is greyed out on the last page.' },
       ],
-      steps: ['Scroll through the names, and use Rows per page (2) and the arrows (3, 4) to move through a long list.'],
+      steps: ['Scroll through the names, and use Rows per page and the arrows to move through a long list.'],
       tips: ['This list is read-only. Pharmacy staff add and manage medicines under Pharmacy in the left-hand menu.'],
     },
     {
@@ -138,14 +138,14 @@ const gettingStarted = {
         { n: 3, kind: 'button', label: 'Previous page (left arrow)', text: 'Shows the earlier names in the list. It is greyed out on the first page.' },
         { n: 4, kind: 'button', label: 'Next page (right arrow)', text: 'Shows the next names in the list. It is greyed out on the last page.' },
       ],
-      steps: ['Scroll through the names, and use Rows per page (2) and the arrows (3, 4) to move through a long list.'],
+      steps: ['Scroll through the names, and use Rows per page and the arrows to move through a long list.'],
       tips: ['This list is read-only. Laboratory staff manage tests under Laboratory in the left-hand menu.'],
     },
     {
       id: 'getting-started-dashboard-nav',
       title: 'The Top Bar and the Left-hand Menu',
       who: 'Everyone who is logged in',
-      purpose: 'Every screen after login has the same blue top bar and a menu on the left. The left-hand menu lists only the screens your role allows, so two people can see different menus. Main menus (such as Admin or Reception) open to show their sub-menus when you press them. Press the menu button (1) to collapse the left-hand menu to small icons, or to open it again. Under the top bar a small trail such as "Admin > Departments" tells you which main menu and which page you are on. On a phone the menu slides in over the page.',
+      purpose: 'Every screen after login has the same blue top bar and a menu on the left. The left-hand menu lists only the screens your role allows, so two people can see different menus. Main menus (such as Admin or Reception) open to show their sub-menus when you press them. Press the menu button to collapse the left-hand menu to small icons, or to open it again. Under the top bar a small trail such as "Admin > Departments" tells you which main menu and which page you are on. On a phone the menu slides in over the page.',
       menu: 'Top bar (shown on every logged-in screen)',
       image: 'dashboard-nav',
       items: [
@@ -159,9 +159,9 @@ const gettingStarted = {
       ],
       steps: [
         'Press a main menu in the left-hand menu to open it, then press the sub-menu you want.',
-        'Press the menu toggle (1) if you need more room on the page.',
-        'Press Refresh data (6) to see the newest information.',
-        'Press Logout (7) when you finish, especially on a shared computer.',
+        'Press the menu toggle if you need more room on the page.',
+        'Press Refresh data to see the newest information.',
+        'Press Logout when you finish, especially on a shared computer.',
       ],
       tips: [
         'If a screen you expect is missing from the menu, your role does not include it. Ask an administrator.',
@@ -194,7 +194,7 @@ const gettingStarted = {
       steps: [
         'Press the palette button in the top bar.',
         'Press a colour name. The menu closes and the colours change at once.',
-        'To go back to your role colour, open the menu again and press Automatic (1).',
+        'To go back to your role colour, open the menu again and press Automatic.',
       ],
       tips: ['A tick shows the theme in use. The choice is saved on this computer for your account, so it will not follow you to another computer.'],
     },
@@ -236,9 +236,9 @@ const gettingStarted = {
       ],
       steps: [
         'Change the boxes you want to update. Only your own contact details, and for doctors the fee, hours, days and questions, can be edited.',
-        'For working days (16 to 22) pick at least one day. Set both working times (14, 15) with the start earlier than the end.',
-        'To add a patient question, type it (25) and press the plus button (26). To remove one, press the cross on it (23, 24).',
-        'Press Save changes (27). Boxes with a problem are marked in red when you try to save.',
+        'For working days pick at least one day. Set both working times with the start earlier than the end.',
+        'To add a patient question, type it and press the plus button. To remove one, press the cross on it.',
+        'Press Save changes. Boxes with a problem are marked in red when you try to save.',
       ],
       tips: [
         'The country, mobile number and postal code are checked together, so if you change one of them make sure all three match.',
@@ -266,8 +266,8 @@ const gettingStarted = {
       ],
       steps: [
         'Open Profile in the left-hand menu.',
-        'Edit the contact boxes (4 to 9) that are out of date.',
-        'Press Save changes (10). Any box with a problem turns red and tells you what to fix.',
+        'Edit the contact boxes that are out of date.',
+        'Press Save changes. Any box with a problem turns red and tells you what to fix.',
       ],
       tips: ['To correct your name, date of birth or gender, ask reception. You cannot change them here.'],
     },

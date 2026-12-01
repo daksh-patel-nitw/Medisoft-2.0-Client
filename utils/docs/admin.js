@@ -1,5 +1,5 @@
 // User guide text: Admin menu (roles and permissions, departments, role assignment, lockouts, logs).
-// Every `items` list matches the numbered boxes in the screenshot of the same name (see scripts/docs-screenshots/manifests).
+// Every `items` list describes the controls on the screenshot of the same name (read top to bottom, left to right).
 
 // Rename + Delete button pairs for department cards, numbered from `start`. Only the card order matters.
 function cardButtons(start, count) {
@@ -47,9 +47,9 @@ const admin = {
         { n: 4, kind: 'button', label: 'New role', text: 'Starts a new custom role. The page on the right changes to a form where you name the role and tick its permissions (see the next screen). It only appears on the Custom tab and only if you have permission to create roles.' },
       ],
       steps: [
-        'Press Custom (1) or Default (2) to choose which list to look at.',
-        'Type in Search roles (3) to find a role quickly, then press a role to see its permissions on the right.',
-        'Press New role (4) to create a role of your own.',
+        'Press Custom or Default to choose which list to look at.',
+        'Type in Search roles to find a role quickly, then press a role to see its permissions on the right.',
+        'Press New role to create a role of your own.',
       ],
       tips: ['Until you press a role, the right-hand side only says "Select a role to see its permissions".'],
     },
@@ -81,9 +81,9 @@ const admin = {
         { n: 20, kind: 'button', label: 'Permission group: Room (10/10)', text: 'Permissions for the Room and admission screens. Press the row to open or close it.' },
       ],
       steps: [
-        'Press Default (2).',
-        'Press the role you want to look at in the list (4 to 13).',
-        'Press a permission group on the right (14 to 20) to open it and see the individual permissions.',
+        'Press Default.',
+        'Press the role you want to look at in the list.',
+        'Press a permission group on the right to open it and see the individual permissions.',
         'To change a default role other than Admin, press Edit next to its name, tick or untick permissions and press Save.',
       ],
       tips: [
@@ -115,9 +115,9 @@ const admin = {
       ],
       steps: [
         'Press New role on the Custom tab.',
-        'Type the role name (5).',
-        'Open the groups (8 to 14) and tick only the permissions this role needs. The small number on each row counts what is ticked.',
-        'Press Save (7). The new role appears in the Custom list. Press Cancel (6) to give up instead.',
+        'Type the role name.',
+        'Open the groups and tick only the permissions this role needs. The small number on each row counts what is ticked.',
+        'Press Save. The new role appears in the Custom list. Press Cancel to give up instead.',
         'To give the role to someone, go to Admin > Manage Roles.',
       ],
       tips: [
@@ -139,14 +139,14 @@ const admin = {
         ...cardButtons(3, 5),
       ],
       steps: [
-        'Type in Search departments (1) to find a card.',
-        'Press Add New Department (2) to create one.',
-        'Press the pencil on a card (3, 5, 7, 9, 11) to rename it, or the bin (4, 6, 8, 10, 12) to delete it.',
+        'Type in Search departments to find a card.',
+        'Press Add New Department to create one.',
+        'Press the pencil on a card to rename it, or the bin to delete it.',
       ],
       tips: [
         'Deleting a department cannot be undone. A confirmation question appears first.',
         'Buttons only appear if you have the permission for that action, so you may see fewer than shown here.',
-        'Only the first few cards are numbered in the picture. Every card has its own Rename and Delete buttons.',
+        'Every card has its own Rename and Delete buttons.',
       ],
     },
     {
@@ -165,9 +165,9 @@ const admin = {
         ...cardButtons(6, 5),
       ],
       steps: [
-        'Type the name in Department name (3).',
-        'Press the tick (4) or Enter. The department is added to the list.',
-        'Press the cross (5) if you changed your mind.',
+        'Type the name in Department name.',
+        'Press the tick or Enter. The department is added to the list.',
+        'Press the cross if you changed your mind.',
       ],
       tips: ['If the name is refused, for example because it already exists, a message appears and the card stays open so you can correct it.'],
     },
@@ -188,8 +188,8 @@ const admin = {
       ],
       steps: [
         'Press the pencil on the card you want to rename.',
-        'Type the new name (3).',
-        'Press the tick (4) or Enter to save, or the cross (5) to cancel.',
+        'Type the new name.',
+        'Press the tick or Enter to save, or the cross to cancel.',
       ],
       tips: ['If you save the same name as before, nothing changes. A name that clashes with another department is refused with a message.'],
     },
@@ -209,9 +209,9 @@ const admin = {
         { n: 6, kind: 'button', label: 'Grant Access', text: 'Saves the role and department for the selected employee. If anything is missing you get a message asking you to select it.' },
       ],
       steps: [
-        'Pick the employee with Employee ID (2) or Search by Name (3). Check the details in the grey box.',
-        'Pick the Role (4) and the Department (5).',
-        'Press Grant Access (6). The employee moves to the View Active Roles tab.',
+        'Pick the employee with Employee ID or Search by Name. Check the details in the grey box.',
+        'Pick the Role and the Department.',
+        'Press Grant Access. The employee moves to the View Active Roles tab.',
         'To remove a role, open View Active Roles, optionally filter by role, and press Revoke on the employee\'s row, then confirm.',
       ],
       tips: [
@@ -258,9 +258,9 @@ const admin = {
         { n: 6, kind: 'button', label: 'Next page (right arrow)', text: 'Shows older entries. Greyed out on the last page.' },
       ],
       steps: [
-        'Use Changed by (1), Action (2) and Entity (3) alone or together to narrow the list.',
+        'Use Changed by, Action and Entity alone or together to narrow the list.',
         'Press View at the end of a row to open its details: when, by whom, and what the record looked like Before and After the change.',
-        'Move through the pages with the arrows (5, 6).',
+        'Move through the pages with the arrows.',
       ],
       tips: [
         'The log only records changes. It cannot be deleted or edited from this screen.',

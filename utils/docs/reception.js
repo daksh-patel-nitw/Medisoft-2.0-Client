@@ -38,11 +38,11 @@ export default {
         { n: 17, kind: 'button', label: 'Register Patient', text: 'Checks the form and saves the patient. Any box with a problem shows a red message and nothing is saved until it is fixed. After a successful save the form empties, but the country stays so you can register the next person.' },
       ],
       steps: [
-        'Type the first, middle (optional) and last name (1)-(3).',
-        'Tick the gender (4)-(6) and pick the date of birth (7).',
-        'Check the country (8), then type the mobile number (9), email (10), address (11), city (12) and PIN code (13).',
-        'Add allergies, conditions or notes if you know them (14)-(16).',
-        'Press Register Patient (17) and note the new patient ID shown in the message.',
+        'Type the first, middle (optional) and last name.',
+        'Tick the gender and pick the date of birth.',
+        'Check the country, then type the mobile number, email, address, city and PIN code.',
+        'Add allergies, conditions or notes if you know them.',
+        'Press Register Patient and note the new patient ID shown in the message.',
       ],
       tips: [
         'The email must not already belong to another account.',
@@ -63,9 +63,9 @@ export default {
         { n: 14, kind: 'button', label: 'Register Employee', text: 'Checks the form and saves the employee. A message with the new employee ID appears, and the form empties for the next person.' },
       ],
       steps: [
-        'Fill in the name, gender and date of birth (1)-(7).',
-        'Check the country (8), then type the mobile number, email, address, city and PIN code (9)-(13).',
-        'Press Register Employee (14) and note the new ID in the message.',
+        'Fill in the name, gender and date of birth.',
+        'Check the country, then type the mobile number, email, address, city and PIN code.',
+        'Press Register Employee and note the new ID in the message.',
         'Tell the employee to look in their email for the sign-in details.',
       ],
       tips: [
@@ -89,8 +89,8 @@ export default {
         { n: 4, kind: 'button', label: 'Next', text: 'Goes on to choosing the doctor and time. It is disabled (grey) until a patient has been picked in one of the three boxes above.' },
       ],
       steps: [
-        'Type in one of the boxes (1)-(3) and pick the patient from the list. The other two boxes fill in by themselves.',
-        'Press Next (4) once it turns active.',
+        'Type in one of the boxes and pick the patient from the list. The other two boxes fill in by themselves.',
+        'Press Next once it turns active.',
       ],
       tips: ['If the patient is not in the list, register them first under Register Patient.'],
     },
@@ -109,11 +109,11 @@ export default {
         { n: 4, kind: 'button', label: 'Book Appointment', text: 'Saves the booking. It stays disabled until a doctor, a date and a time slot are all chosen.' },
       ],
       steps: [
-        'Pick the doctor (2).',
-        'Pick the date (3). The available times then appear (see the next screen).',
-        'Pick a time and press Book Appointment (4).',
+        'Pick the doctor.',
+        'Pick the date. The available times then appear (see the next screen).',
+        'Pick a time and press Book Appointment.',
       ],
-      tips: ['Press Change patient (1) if you picked the wrong person. Nothing is booked until you press Book Appointment.'],
+      tips: ['Press Change patient if you picked the wrong person. Nothing is booked until you press Book Appointment.'],
     },
     {
       id: 'reception-book-4',
@@ -132,8 +132,8 @@ export default {
         { n: 6, kind: 'button', label: 'Book Appointment', text: 'Books the patient for the selected doctor, date and time. After a successful booking you return to the patient search for the next patient.' },
       ],
       steps: [
-        'Pick a time button (4) or (5). The chosen one turns solid.',
-        'Press Book Appointment (6).',
+        'Pick a time button or. The chosen one turns solid.',
+        'Press Book Appointment.',
         'Wait for the confirmation message, then search for the next patient if needed.',
       ],
       tips: [
@@ -159,8 +159,8 @@ export default {
       ],
       steps: [
         'Find the patient in the list.',
-        'Press Take Vitals (1) when they arrive and fill in the box (see "Take Vitals").',
-        'To cancel instead, press the bin icon (2) and confirm.',
+        'Press Take Vitals when they arrive and fill in the box (see "Take Vitals").',
+        'To cancel instead, press the bin icon and confirm.',
       ],
       tips: [
         'Cancelling cannot be undone. The patient would have to be booked again.',
@@ -186,9 +186,9 @@ export default {
         { n: 7, kind: 'button', label: 'Confirm Arrival', text: 'Saves the vitals and confirms the patient has arrived. If weight or height is empty or not above 0, a red message shows and nothing is saved.' },
       ],
       steps: [
-        'Type the weight (1) and height (2).',
-        'Ask the patient the listed questions and tick the ones answered yes (3)-(5).',
-        'Press Confirm Arrival (7).',
+        'Type the weight and height.',
+        'Ask the patient the listed questions and tick the ones answered yes.',
+        'Press Confirm Arrival.',
       ],
       tips: [
         'The box only closes with Cancel or Confirm Arrival. Clicking outside it does nothing.',
@@ -229,7 +229,7 @@ export default {
       ],
       steps: [
         'Open the Queue Screen on the waiting-room computer.',
-        'Press Full screen (1).',
+        'Press Full screen.',
         'Leave it open. Patients checked in at reception appear under their doctor.',
       ],
       tips: [
@@ -254,7 +254,7 @@ export default {
       ],
       steps: [
         'Find the patient by name or ID.',
-        'Press Unlock (1).',
+        'Press Unlock.',
         'Check the name and ID in the question, then confirm.',
       ],
       tips: [
@@ -279,9 +279,9 @@ export default {
         { n: 6, kind: 'button', label: 'Next page', text: 'Goes to the next page.' },
       ],
       steps: [
-        'Pick the Patients or Employees tab (1).',
-        'Type in the search box (2) to find the person.',
-        'Press Edit (3) on their row and make the change (see "Edit Member").',
+        'Pick the Patients or Employees tab.',
+        'Type in the search box to find the person.',
+        'Press Edit on their row and make the change (see "Edit Member").',
       ],
       tips: ['Switching tabs starts a fresh list with an empty search.'],
     },
@@ -316,7 +316,7 @@ export default {
       steps: [
         'Change the wrong boxes only.',
         'Fix any box that shows a red message.',
-        'Press Save (18), or Cancel (17) to leave without changing anything.',
+        'Press Save, or Cancel to leave without changing anything.',
       ],
       tips: [
         'The box only closes with Cancel or Save. Clicking outside it does nothing.',
@@ -339,8 +339,8 @@ export default {
         { n: 4, kind: 'button', label: 'Next', text: 'Opens that patient\'s bills. It stays disabled until a patient is picked.' },
       ],
       steps: [
-        'Type in one of the boxes (1)-(3) and pick the patient.',
-        'Press Next (4).',
+        'Type in one of the boxes and pick the patient.',
+        'Press Next.',
         'Continue on the billing desk. See the Billing section for how to select items and confirm payment.',
       ],
       tips: ['Confirming a payment marks the selected bills as paid, so check the amount in rupees (₹) with the patient first.'],

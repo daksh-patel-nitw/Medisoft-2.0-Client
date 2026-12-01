@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 // The overlay, once shown, stays up at least this long even if the server
 // answers sooner, so a fast request doesn't just flash it.
-export const MIN_VISIBLE_MS = 1000;
+export const MIN_VISIBLE_MS = 300;
 
 // `pending` is the number of create/update/delete requests currently in
 // flight - a counter (not a boolean) so overlapping requests keep the overlay

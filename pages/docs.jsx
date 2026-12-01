@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import {
@@ -11,7 +11,11 @@ import SearchIcon from '@mui/icons-material/Search';
 import CloseIcon from '@mui/icons-material/Close';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
+import { ThemeProvider } from '@mui/material/styles';
 import { DOC_INTRO, DOC_SECTIONS } from '../utils/docsContent';
+import { createAppTheme } from '../utils/themes.util';
+
+const guideTheme = createAppTheme('skyBlue');
 
 // Public user guide (no login needed): every screen of MediSoft with a screenshot whose buttons, dropdowns and
 // text boxes carry red numbers 1, 2, 3 ... and a table below it saying what each number does.
@@ -21,18 +25,6 @@ const KIND_LABEL = {
   button: 'Button', textbox: 'Text box', dropdown: 'Dropdown', checkbox: 'Checkbox', radio: 'Option',
   switch: 'Switch', tab: 'Tab', link: 'Link', date: 'Date box', table: 'Table', area: 'Area',
 };
-
-const NumberBadge = ({ n }) => (
-  <Box
-    component="span"
-    sx={{
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 26, height: 26, px: 0.75,
-      borderRadius: '13px', bgcolor: '#e11d48', color: '#fff', fontWeight: 700, fontSize: 13, boxShadow: 1,
-    }}
-  >
-    {n}
-  </Box>
-);
 
 function ScreenCard({ screen, onZoom }) {
   return (
@@ -50,7 +42,7 @@ function ScreenCard({ screen, onZoom }) {
             <Box
               component="img"
               src={`/docs/img/${screen.image}.png`}
-              alt={`${screen.title} screen with numbered controls`}
+              alt={`${screen.title} screen`}
               loading="lazy"
               onClick={() => onZoom(screen)}
               sx={{ width: '100%', display: 'block', border: 1, borderColor: 'divider', borderRadius: 1, cursor: 'zoom-in' }}
@@ -69,15 +61,13 @@ function ScreenCard({ screen, onZoom }) {
             <Table size="small">
               <TableHead>
                 <TableRow sx={{ bgcolor: 'grey.100' }}>
-                  <TableCell width={56}>No.</TableCell>
                   <TableCell width={170}>Control</TableCell>
                   <TableCell>What it does</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {screen.items.map((item) => (
-                  <TableRow key={item.n} hover>
-                    <TableCell><NumberBadge n={item.n} /></TableCell>
+                  <TableRow key={`${item.n}-${item.label}`} hover>
                     <TableCell>
                       <Typography variant="body2" fontWeight="bold">{item.label}</Typography>
                       <Typography variant="caption" color="text.secondary">{KIND_LABEL[item.kind] || item.kind}</Typography>
@@ -115,6 +105,9 @@ export default function DocsPage() {
   const [query, setQuery] = useState('');
   const [zoom, setZoom] = useState(null);
 
+  const [activeId, setActiveId] = useState('');
+  const navRef = useRef(null);
+
   const q = query.trim().toLowerCase();
   const sections = useMemo(() => {
     if (!q) return DOC_SECTIONS;
@@ -126,11 +119,50 @@ export default function DocsPage() {
       .filter((section) => section.screens.length > 0);
   }, [q]);
 
+  // Highlight the contents entry of the part being read: the last section/screen whose top has passed just under the
+  // sticky header. The page scrolls inside <main> (see _app.jsx), so that is where the listener goes.
+  useEffect(() => {
+    const scroller = document.querySelector('main');
+    if (!scroller) return undefined;
+    const ids = sections.flatMap((section) => [section.id, ...section.screens.map((screen) => screen.id)]);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = ids[0] || '';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 120) current = id;
+      }
+      setActiveId(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update); // at most once per frame
+    };
+    update();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [sections]);
+
+  // keep the highlighted entry in view inside the contents list (scrolls the list only, never the page)
+  useEffect(() => {
+    const nav = navRef.current;
+    const el = nav?.querySelector('[data-active="true"]');
+    if (!nav || !el) return;
+    const top = el.offsetTop; // the list is positioned, so this is relative to it
+    if (top < nav.scrollTop + 40 || top > nav.scrollTop + nav.clientHeight - 60) nav.scrollTo({ top: top - nav.clientHeight / 3, behavior: 'smooth' });
+  }, [activeId]);
+
   return (
+    <ThemeProvider theme={guideTheme}>
     <Box sx={{ bgcolor: '#f4f6f8', minHeight: '100%' }}>
       <Head>
         <title>MediSoft User Guide</title>
-        <meta name="description" content="Screen-by-screen guide to using MediSoft, with numbered screenshots." />
+        <meta name="description" content="Screen-by-screen guide to using MediSoft, with screenshots." />
+        {/* the guide scrolls inside the page frame; the browser window itself must never add a second scrollbar */}
+        <style>{'html, body { overflow: hidden; }'}</style>
       </Head>
 
       <AppBar position="sticky" sx={{ bgcolor: 'white', color: 'primary.main' }} elevation={1}>
@@ -152,21 +184,24 @@ export default function DocsPage() {
           {/* Contents: stays in view while the guide scrolls (wide screens only) */}
           <Box
             component="nav"
+            ref={navRef}
             aria-label="Guide contents"
             sx={{
               display: { xs: 'none', md: 'block' }, width: 280, flexShrink: 0, position: 'sticky', top: 80,
               maxHeight: 'calc(100dvh - 140px)', overflowY: 'auto', bgcolor: 'background.paper', border: 1,
               borderColor: 'divider', borderRadius: 1, p: 1,
+              // the list scrolls on its own but without its own scrollbar, so the page keeps the only visible one
+              scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' },
             }}
           >
             <List dense disablePadding>
               {sections.map((section) => (
                 <React.Fragment key={section.id}>
-                  <ListItemButton component="a" href={`#${section.id}`} sx={{ fontWeight: 'bold' }}>
+                  <ListItemButton component="a" href={`#${section.id}`} selected={activeId === section.id} data-active={activeId === section.id} sx={{ fontWeight: 'bold', '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'grey.200' } }}>
                     <ListItemText primary={section.title} primaryTypographyProps={{ fontWeight: 'bold', color: 'primary' }} />
                   </ListItemButton>
                   {section.screens.map((screen) => (
-                    <ListItemButton key={screen.id} component="a" href={`#${screen.id}`} sx={{ pl: 4 }}>
+                    <ListItemButton key={screen.id} component="a" href={`#${screen.id}`} selected={activeId === screen.id} data-active={activeId === screen.id} sx={{ pl: 4, '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'grey.200' } }}>
                       <ListItemText primary={screen.title} primaryTypographyProps={{ variant: 'body2' }} />
                     </ListItemButton>
                   ))}
@@ -187,13 +222,10 @@ export default function DocsPage() {
                 <CardContent>
                   <Typography variant="h4" fontWeight="bold" gutterBottom>{DOC_INTRO.title}</Typography>
                   {DOC_INTRO.paragraphs.map((p, i) => <Typography paragraph key={i}>{p}</Typography>)}
-                  <Typography variant="subtitle1" fontWeight="bold" gutterBottom>How the numbers work</Typography>
-                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1 }}>
-                    <NumberBadge n={1} /><NumberBadge n={2} /><NumberBadge n={3} />
-                    <Typography>
-                      Every screenshot has red boxes with a number. Find the same number in the table under the picture to see what that control does.
-                    </Typography>
-                  </Stack>
+                  <Typography variant="subtitle1" fontWeight="bold" gutterBottom>How to read this guide</Typography>
+                  <Typography>
+                    Every screen has a picture, then a table that explains its buttons, dropdowns and text boxes in the order they appear on the screen, then the steps to follow.
+                  </Typography>
                   <Divider sx={{ my: 2 }} />
                   <Typography variant="subtitle1" fontWeight="bold" gutterBottom>Who sees what</Typography>
                   <Typography>{DOC_INTRO.access}</Typography>
@@ -225,5 +257,6 @@ export default function DocsPage() {
         )}
       </Dialog>
     </Box>
+    </ThemeProvider>
   );
 }

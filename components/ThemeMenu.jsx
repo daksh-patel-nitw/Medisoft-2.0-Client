@@ -15,21 +15,26 @@ const Dot = ({ color }) => <Box component="span" sx={{ width: 16, height: 16, bo
  *
  * @param {string} roleThemeKey - the palette key the member's role gets by default
  */
-export default function ThemeMenu({ roleThemeKey }) {
+export default function ThemeMenu({ roleThemeKey, paletteAnchor, onPaletteClose }) {
+  // With onPaletteClose the colour list is opened from elsewhere (the phone's 3-dot menu): only the list is drawn.
+  const controlled = typeof onPaletteClose === 'function';
   const mode = useThemeStore((state) => state.mode);
   const accent = useThemeStore((state) => state.accent);
   const toggleMode = useThemeStore((state) => state.toggleMode);
   const setAccent = useThemeStore((state) => state.setAccent);
-  const [anchor, setAnchor] = useState(null);
+  const [ownAnchor, setAnchor] = useState(null);
+  const anchor = controlled ? paletteAnchor : ownAnchor;
+  const closeList = () => (controlled ? onPaletteClose() : setAnchor(null));
 
   const pick = (key) => {
     setAccent(key);
-    setAnchor(null);
+    closeList();
   };
   const dark = mode === 'dark';
 
   return (
     <>
+      {!controlled && (<>
       <Tooltip title={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
         <IconButton color="inherit" onClick={toggleMode} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
           {dark ? <LightModeIcon /> : <DarkModeIcon />}
@@ -41,8 +46,9 @@ export default function ThemeMenu({ roleThemeKey }) {
           <PaletteIcon />
         </IconButton>
       </Tooltip>
+      </>)}
 
-      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={closeList}>
         <MenuItem selected={accent === 'auto'} onClick={() => pick('auto')}>
           <ListItemIcon>
             <Dot color={THEME_PALETTES[roleThemeKey]?.primary.main} />

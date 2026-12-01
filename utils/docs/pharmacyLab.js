@@ -24,10 +24,10 @@ export default [
           { n: 7, kind: 'button', label: 'Add medicine', text: 'Checks the form and adds the medicine to the inventory. Problems are shown in red under the boxes. When it works the form is cleared.' },
         ],
         steps: [
-          'Type the name (2) and pick the category (3).',
-          'Enter the pack size (4) and the price (5). For loose categories you can type the whole pack price and let the price per unit be worked out.',
-          'Enter the packs in stock (6).',
-          'Click Add medicine (7).',
+          'Type the name and pick the category.',
+          'Enter the pack size and the price. For loose categories you can type the whole pack price and let the price per unit be worked out.',
+          'Enter the packs in stock.',
+          'Click Add medicine.',
         ],
         tips: ['A medicine must have a category before it can be added, so add the category first on the Medicine Category tab if it is missing.'],
       },
@@ -48,7 +48,7 @@ export default [
           { n: 6, kind: 'button', label: 'Previous page', text: 'Goes to the earlier page of the list.' },
           { n: 7, kind: 'button', label: 'Next page', text: 'Goes to the next page of the list.' },
         ],
-        steps: ['Search for the medicine (1).', 'Use the + (2) to add stock, the pencil (3) to change details, or the bin (4) to remove it.'],
+        steps: ['Search for the medicine.', 'Use the + to add stock, the pencil to change details, or the bin to remove it.'],
         tips: ['Delete takes the medicine out of the inventory. Check the name in the confirmation message before you agree.'],
       },
       {
@@ -65,7 +65,7 @@ export default [
           { n: 3, kind: 'button', label: 'Cancel', text: 'Closes the window without changing anything.' },
           { n: 4, kind: 'button', label: 'Save', text: 'Adds the amounts to the stock. You must enter at least one amount.' },
         ],
-        steps: ['Type the packs (1) and/or loose pieces (2) that arrived.', 'Click Save (4).'],
+        steps: ['Type the packs and/or loose pieces that arrived.', 'Click Save.'],
         tips: ['The amounts are added to the stock already there. To correct a wrong total, use Edit instead.', 'The window does not close if you click outside it; use Cancel.'],
       },
       {
@@ -86,7 +86,7 @@ export default [
           { n: 7, kind: 'button', label: 'Cancel', text: 'Closes the window without saving.' },
           { n: 8, kind: 'button', label: 'Save', text: 'Checks the form and saves the changes. Problems are shown in red under the boxes.' },
         ],
-        steps: ['Change what is wrong (1 to 6).', 'Click Save (8), or Cancel (7) to leave without saving.'],
+        steps: ['Change what is wrong.', 'Click Save, or Cancel to leave without saving.'],
         tips: ['The window does not close if you click outside it; use Cancel.'],
       },
       {
@@ -103,7 +103,7 @@ export default [
           { n: 3, kind: 'dropdown', label: 'Search Patient ID', text: 'Type the patient ID (for example PAT0001) and pick the patient from the list.' },
           { n: 4, kind: 'button', label: 'Next', text: 'Goes to step 2 for the chosen patient. It stays grey until a patient has been picked.' },
         ],
-        steps: [FINDER_INTRO, 'Click Next (4).'],
+        steps: [FINDER_INTRO, 'Click Next.'],
         tips: [],
       },
       {
@@ -120,7 +120,7 @@ export default [
           { n: 3, kind: 'checkbox', label: 'Tick a medicine', text: 'On every row: Tick the medicines you are handing over now. All rows start ticked.' },
           { n: 4, kind: 'button', label: 'Dispense medicines', text: 'Asks you to confirm, then hands over the ticked medicines. The number in brackets is how many are ticked. It stays grey if nothing is ticked.' },
         ],
-        steps: ['Check the list against what the patient is taking.', 'Untick anything you are not handing over now (3).', 'Click Dispense medicines (4) and confirm.'],
+        steps: ['Check the list against what the patient is taking.', 'Untick anything you are not handing over now.', 'Click Dispense medicines and confirm.'],
         tips: [
           'Dispensing cannot be undone. The stock is reduced by the quantity handed over, and the medicines leave this list.',
           'If there is not enough stock the system says so and does not dispense that medicine. Add stock in Medicine Inventory first.',
@@ -143,7 +143,7 @@ export default [
         ],
         steps: [
           FINDER_INTRO,
-          'Click Next (4). Tick the items the patient is paying for.',
+          'Click Next. Tick the items the patient is paying for.',
           'Click the green "Paid" button at the bottom and confirm. The items are marked as billed and the desk returns to the search.',
         ],
         tips: ['Marking items as paid is final. Collect the money first. Paid medicines can then be handed over in Dispense Medicines.'],
@@ -178,11 +178,11 @@ export default [
           { n: 12, kind: 'button', label: 'Save new test', text: 'Checks the form and saves the test. Problems are shown in red. When it works the form is cleared.' },
         ],
         steps: [
-          'Type the name (1) and price (2).',
-          'Optionally set what to collect with the sample (3 to 7).',
-          'Type the normal range (8).',
-          'Pick a From and To time (9, 10) and click Add timing slot (11). At least one slot is needed.',
-          'Click Save new test (12).',
+          'Type the name and price.',
+          'Optionally set what to collect with the sample.',
+          'Type the normal range.',
+          'Pick a From and To time and click Add timing slot. At least one slot is needed.',
+          'Click Save new test.',
         ],
         tips: ['Adding the same timing slot twice is refused.'],
       },
@@ -202,7 +202,7 @@ export default [
           { n: 5, kind: 'button', label: 'Previous page', text: 'Goes to the earlier page of the list.' },
           { n: 6, kind: 'button', label: 'Next page', text: 'Goes to the next page of the list.' },
         ],
-        steps: ['Search for the test (1).', 'Click the pencil (2) to change it or the bin (3) to remove it.'],
+        steps: ['Search for the test.', 'Click the pencil to change it or the bin to remove it.'],
         tips: ['Delete removes the test from the list that doctors choose from. Check the name in the confirmation message before you agree.'],
       },
       {
@@ -230,7 +230,7 @@ export default [
           { n: 14, kind: 'button', label: 'Cancel', text: 'Closes the window without saving.' },
           { n: 15, kind: 'button', label: 'Save', text: 'Checks the form and saves the changes. At least one timing slot must remain.' },
         ],
-        steps: ['Change what is wrong.', 'Click Save (15), or Cancel (14) to leave without saving.'],
+        steps: ['Change what is wrong.', 'Click Save, or Cancel to leave without saving.'],
         tips: ['The window does not close if you click outside it; use Cancel.'],
       },
       {
@@ -248,7 +248,7 @@ export default [
           { n: 4, kind: 'dropdown', label: 'Search Patient ID', text: 'Type the patient ID and pick the patient from the list.' },
           { n: 5, kind: 'button', label: 'Next', text: 'Shows the patient\'s tests for this tab. It stays grey until a patient has been picked.' },
         ],
-        steps: [FINDER_INTRO, 'Click Next (5).'],
+        steps: [FINDER_INTRO, 'Click Next.'],
         tips: [],
       },
       {
@@ -267,8 +267,8 @@ export default [
         ],
         steps: [
           'Check the test, doctor and date on the card.',
-          'Fill in the detail box (3) and tick any "Confirm" items the test lists. Required ones must be filled before saving.',
-          'Click Save sample details (4).',
+          'Fill in the detail box and tick any "Confirm" items the test lists. Required ones must be filled before saving.',
+          'Click Save sample details.',
           'Later, on the Add Report tab, find the patient again, click Choose PDF report, then Upload report.',
         ],
         tips: [
@@ -293,7 +293,7 @@ export default [
         ],
         steps: [
           FINDER_INTRO,
-          'Click Next (4). Tick the items the patient is paying for.',
+          'Click Next. Tick the items the patient is paying for.',
           'Click the green "Paid" button at the bottom and confirm. The items are marked as billed and the desk returns to the search.',
         ],
         tips: ['Marking items as paid is final. Collect the money first. Once a test is paid, the lab can take the sample in Patient Lab Tests.'],

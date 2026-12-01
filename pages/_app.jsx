@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
 import DashboardLayout from '../components/DashboardLayout';
 import Router from 'next/router';
 import { ToastContainer } from 'react-toastify';
@@ -9,6 +9,11 @@ import { hasAccess } from '../utils/permissions.util';
 import GlobalProgress from '../components/GlobalProgress';
 import AppFooter from '../components/AppFooter';
 import { apiBase, proxyKeyHeader } from '../services/apiBase';
+import { ThemeProvider } from '@mui/material/styles';
+import { createAppTheme } from '../utils/themes.util';
+
+// Pages outside the dashboard (login, landing, guide) use the same Sky Blue theme as the default dashboard theme.
+const publicTheme = createAppTheme('skyBlue');
 
 // GET /users/currentuser with whatever cookies the caller can send.
 const fetchCurrentUser = async (headers = {}) => {
@@ -60,9 +65,10 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
   }, []);
 
   if (authPending && !browserUser) {
+    // Sign-in check in progress: a blank page with the slim top bar.
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100dvh' }}>
-        <CircularProgress />
+      <Box sx={{ height: '100dvh', bgcolor: '#f4f6f8' }}>
+        <GlobalProgress authPending />
       </Box>
     );
   }
@@ -94,12 +100,14 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
         // Page on top, footer strip at the end - login, the public landing page, etc.
         // One screen tall: the footer is always visible at the bottom and the
         // page scrolls inside <main> only when it is taller than the space left.
+        <ThemeProvider theme={publicTheme}>
         <div style={{ height: '100dvh', backgroundColor: '#f4f6f8', display: 'flex', flexDirection: 'column' }}>
           <main style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
             <Component currentUser={currentUser} {...pageProps} />
           </main>
           <AppFooter />
         </div>
+        </ThemeProvider>
       )}
     </>
   );

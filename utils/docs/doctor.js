@@ -33,12 +33,12 @@ export default {
         { n: 19, kind: 'button', label: 'Save and continue', text: 'Saves everything and takes you to the Home page. Anything missing or wrong is marked in red and nothing is saved until it is fixed.' },
       ],
       steps: [
-        'Pick your degree (1) and type your college (2).',
-        'Set the time you start (3) and finish (4), and how many patients you see per hour (5).',
-        'Click the days you work (6 to 12). At least one day is needed.',
-        'Type your fees (13, 14) if those boxes are shown.',
-        'Optionally add questions for patients (17, 18).',
-        'Click Save and continue (19).',
+        'Pick your degree and type your college.',
+        'Set the time you start and finish, and how many patients you see per hour.',
+        'Click the days you work. At least one day is needed.',
+        'Type your fees if those boxes are shown.',
+        'Optionally add questions for patients.',
+        'Click Save and continue.',
       ],
       tips: [
         'Your degree is shown to the public on the hospital website.',
@@ -62,10 +62,10 @@ export default {
       steps: [
         'Read the patient card on the left: height, weight, allergy, medical conditions and the questions the patient answered yes to.',
         'Open an earlier date under Previous appointments to see what was prescribed before.',
-        'Add lab tests (1) if needed.',
-        'Search and pick each medicine (2). For each one type the number of days (1 to 365) and pick at least one time to take it. The quantity is worked out for you.',
-        'Type notes (3) if you want to.',
-        'Click Finish & next patient (4).',
+        'Add lab tests if needed.',
+        'Search and pick each medicine. For each one type the number of days and pick at least one time to take it. The quantity is worked out for you.',
+        'Type notes if you want to.',
+        'Click Finish & next patient.',
       ],
       tips: [
         'Finishing a visit cannot be undone from this screen.',
@@ -90,8 +90,8 @@ export default {
         { n: 5, kind: 'button', label: 'Patient in the list (second)', text: 'Another admitted patient. Click to open them.' },
       ],
       steps: [
-        'Type in the search box (3) if the list is long.',
-        'Click the patient you want (4 or 5). The patient screen opens (see the next screen).',
+        'Type in the search box if the list is long.',
+        'Click the patient you want. The patient screen opens (see the next screen).',
       ],
       tips: ['Only patients assigned to you are shown. If the list is empty it says "No IPD patients assigned to you."'],
     },
@@ -106,14 +106,14 @@ export default {
       items: [
         { n: 1, kind: 'tab', label: 'Patient tab (patient name)', text: "The tab with the patient's name. You are on it now. Click the IPD patients tab beside it to go back to the list." },
         { n: 2, kind: 'dropdown', label: 'Search lab tests', text: 'Click and type a test name, then pick it to add it. You can add several tests.' },
-        { n: 3, kind: 'dropdown', label: 'Type a medicine name to add it', text: 'Type a medicine name and pick it. For each medicine type the number of days (1 to 365) and pick at least one time to take it.' },
+        { n: 3, kind: 'dropdown', label: 'Type a medicine name to add it', text: 'Type a medicine name and pick it. For each medicine type the number of days and pick at least one time to take it.' },
         { n: 4, kind: 'textbox', label: 'Add a note', text: "Type a note for this stay, up to 1000 characters. It is added to the patient's list of notes." },
         { n: 5, kind: 'button', label: 'Save prescription', text: "Saves the tests, medicines and note you entered and adds them to the patient's history. The form is then cleared for the next entry." },
       ],
       steps: [
         'Read the History on the left.',
-        'Add lab tests (2) and medicines (3) if needed, and write a note (4).',
-        'Click Save prescription (5). It appears in the History.',
+        'Add lab tests and medicines if needed, and write a note.',
+        'Click Save prescription. It appears in the History.',
       ],
       tips: [
         'Add at least one lab test, medicine or note first; an empty form is not saved.',
@@ -139,10 +139,10 @@ export default {
         { n: 7, kind: 'button', label: 'Next page', text: 'Goes to the next page of the list.' },
       ],
       steps: [
-        'Search by name (1) or pick a status (2).',
-        'To see a patient sooner, click the star (4) on their row.',
+        'Search by name or pick a status.',
+        'To see a patient sooner, click the star on their row.',
         'For a patient shown as Seen, click Edit (or View) at the right of the row to open the visit. You can remove medicines or tests that are not yet paid and add new ones until the date shown in the window. After that the visit is read-only.',
-        'To cancel your day, click Emergency leave (3) and confirm.',
+        'To cancel your day, click Emergency leave and confirm.',
       ],
       tips: [
         'Emergency leave cannot be undone from here. Every appointment of yours today that has not been seen is cancelled, each patient is emailed to book another date, and nobody can book you for today.',

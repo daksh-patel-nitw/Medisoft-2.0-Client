@@ -1,5 +1,5 @@
 // User-guide text for: Room, Billing and Patient Portal screens.
-// Each screen's `items` match the numbered red boxes in public/docs/img/<image>.png 1:1.
+// Each screen's `items` describe the controls on public/docs/img/<image>.png (read top to bottom, left to right).
 
 const FINDER_ITEMS = (pick) => [
   { n: 1, kind: 'dropdown', label: 'Search by mobile number', text: `Type the patient's mobile number and pick the patient from the list. The name and ID boxes fill in by themselves.` },
@@ -35,10 +35,10 @@ export default [
           { n: 10, kind: 'button', label: 'Add category', text: 'Saves the new category. If a field is wrong, a red message appears under it and nothing is saved.' },
         ],
         steps: [
-          'Type the category name (2) and the price per day (3).',
-          'Switch on every amenity that applies (4 to 8), and add any extra facilities in the last box (9) if you wish.',
-          'Press "Add category" (10).',
-          'To change or delete a category later, open the "Update / Delete" tab (1).',
+          'Type the category name and the price per day.',
+          'Switch on every amenity that applies, and add any extra facilities in the last box if you wish.',
+          'Press "Add category".',
+          'To change or delete a category later, open the "Update / Delete" tab.',
         ],
         tips: [
           'The price per day is used when a patient is billed for a stay, so check it before saving.',
@@ -62,10 +62,10 @@ export default [
           { n: 6, kind: 'button', label: 'Add room', text: 'Saves the room. If a field is missing or wrong, a red message appears under it and nothing is saved.' },
         ],
         steps: [
-          'Type the room number (1) and the floor (2).',
-          'Pick the department (3) and the room category (4).',
-          'Type the number of beds (5).',
-          'Press "Add room" (6).',
+          'Type the room number and the floor.',
+          'Pick the department and the room category.',
+          'Type the number of beds.',
+          'Press "Add room".',
         ],
         tips: ['The department list is fixed; you can only pick from the departments the hospital already has.'],
       },
@@ -87,9 +87,9 @@ export default [
           { n: 7, kind: 'button', label: 'Next page', text: 'Goes to the next page of rooms.' },
         ],
         steps: [
-          'Use the department filter (1) and the category filter (2) to find the room.',
-          'Press the pencil (3) to change the room, or the bin (4) to delete it.',
-          'Use the arrows (6, 7) to move between pages.',
+          'Use the department filter and the category filter to find the room.',
+          'Press the pencil to change the room, or the bin to delete it.',
+          'Use the arrows to move between pages.',
         ],
         tips: [
           'Deleting a room cannot be undone. A room that has current admissions cannot be deleted; the system shows a message instead.',
@@ -114,7 +114,7 @@ export default [
           { n: 7, kind: 'button', label: 'Cancel', text: 'Closes the window without saving anything.' },
           { n: 8, kind: 'button', label: 'Save', text: 'Saves the changes and closes the window. If a field is wrong, a red message appears and the window stays open.' },
         ],
-        steps: ['Change the fields you need (1 to 6).', 'Press "Save" (8), or "Cancel" (7) to leave without changes.'],
+        steps: ['Change the fields you need.', 'Press "Save", or "Cancel" to leave without changes.'],
         tips: ['Use "Not in use" to take a room out of service instead of deleting it.'],
       },
       {
@@ -127,8 +127,8 @@ export default [
         image: 'room-admit',
         items: FINDER_ITEMS('choose the doctor and room'),
         steps: [
-          'Find the patient using any one of the three boxes (1, 2 or 3).',
-          'Press "Next" (4) to go to step 2 (see "Admit Patient - choose doctor").',
+          'Find the patient using any one of the three boxes.',
+          'Press "Next" to go to step 2 (see "Admit Patient - choose doctor").',
         ],
         tips: ['The patient must already be registered. If you cannot find them, register them first under Reception > Register Patient.'],
       },
@@ -146,10 +146,10 @@ export default [
           { n: 3, kind: 'button', label: 'Admit patient', text: 'Admits the patient into the chosen room. It stays greyed out until a doctor and a room are chosen.' },
         ],
         steps: [
-          'Pick the inpatient doctor (2).',
+          'Pick the inpatient doctor.',
           'In the table of rooms that appears, tick the room you want. Its price per day and amenities are shown beside the table.',
           'Check the admission date (it starts as today; it cannot be in the past).',
-          'Press "Admit patient" (3). The screen goes back to step 1 for the next patient.',
+          'Press "Admit patient". The screen goes back to step 1 for the next patient.',
         ],
         tips: [
           'If the patient is already in a bed, this screen shows a note saying where, and the button reads "Shift patient". Choose the new doctor and room and set the date and time of the shift (not in the future and at most 2 days back).',
@@ -173,8 +173,8 @@ export default [
           { n: 6, kind: 'button', label: 'Next page', text: 'Goes to the next page.' },
         ],
         steps: [
-          'Open the "Admitted" tab (1) and find the patient (2).',
-          'When the patient is ready to leave, press "Ready for billing" (3) and confirm.',
+          'Open the "Admitted" tab and find the patient.',
+          'When the patient is ready to leave, press "Ready for billing" and confirm.',
           'Collect the payment under Room > IPD Bills.',
           'Open the "Billed" tab and press "Discharge" to free the bed.',
         ],
@@ -193,8 +193,8 @@ export default [
         image: 'room-bills',
         items: FINDER_ITEMS('the biller desk'),
         steps: [
-          'Find the patient using any one of the three boxes (1, 2 or 3).',
-          'Press "Next" (4). The patient\'s pending inpatient charges are shown with tick boxes; see "Patient Bills - the desk" in the Billing section for how to take payment.',
+          'Find the patient using any one of the three boxes.',
+          'Press "Next". The patient\'s pending inpatient charges are shown with tick boxes; see "Patient Bills - the desk" in the Billing section for how to take payment.',
         ],
         tips: [
           'The room stay is paid as a whole. The inpatient doctor\'s charge for that stay is ticked and paid together with the room and cannot be paid on its own.',
@@ -218,8 +218,8 @@ export default [
         image: 'billing-bills',
         items: FINDER_ITEMS('the biller desk'),
         steps: [
-          'Find the patient using any one of the three boxes (1, 2 or 3).',
-          'Press "Next" (4) to open the biller desk (see "Patient Bills - the desk").',
+          'Find the patient using any one of the three boxes.',
+          'Press "Next" to open the biller desk (see "Patient Bills - the desk").',
         ],
         tips: ['If "Nothing pending for this patient" appears on the next step, there is nothing to collect.'],
       },
@@ -239,9 +239,9 @@ export default [
         ],
         steps: [
           'Check the patient\'s name and ID at the top.',
-          'Tick the items being paid, or tick the box at the top of the card (2) for the whole appointment. Use the row boxes (3) for single items.',
+          'Tick the items being paid, or tick the box at the top of the card for the whole appointment. Use the row boxes for single items.',
           'Check "Total to collect" and take the payment.',
-          'Press the green button (4) and confirm in the window that appears.',
+          'Press the green button and confirm in the window that appears.',
           'The desk returns to the patient search, ready for the next patient.',
         ],
         tips: [
@@ -271,10 +271,10 @@ export default [
           { n: 2, kind: 'button', label: 'Book appointment', text: 'Books the appointment. It stays greyed out until you have picked a doctor, a date and a time.' },
         ],
         steps: [
-          'Pick a doctor (1).',
+          'Pick a doctor.',
           'Choose a date. You cannot pick a day in the past.',
           'Press one of the available times. Each time shows how many places are left; times marked "full" or already passed cannot be chosen.',
-          'Press "Book appointment" (2). You are taken to Bills to pay the consultation fee.',
+          'Press "Book appointment". You are taken to Bills to pay the consultation fee.',
         ],
         tips: ['If a doctor does not work on the chosen day, the page says no timings are available. Pick another date or doctor.'],
       },
@@ -293,8 +293,8 @@ export default [
           { n: 4, kind: 'button', label: 'Appointment card (29 Nov, 11:00)', text: 'An older appointment in the list. Press it to open or close it.' },
         ],
         steps: [
-          'Choose the tab you want (1).',
-          'Press an appointment card (2 to 4) to see the medicines and lab tests for that visit.',
+          'Choose the tab you want.',
+          'Press an appointment card to see the medicines and lab tests for that visit.',
           'If a lab test shows "Report ready", a download button appears next to it so you can save the report.',
           'If there are more than 10 appointments, use the page numbers at the bottom.',
         ],
@@ -318,8 +318,8 @@ export default [
           { n: 4, kind: 'button', label: 'Refresh', text: 'Reloads your bill from the hospital, for example to see whether a new charge has been added.' },
         ],
         steps: [
-          'Tick the items you want to pay (1, 2). Check "Total to pay".',
-          'Press "Pay" (3). The payment window opens; follow its steps to pay.',
+          'Tick the items you want to pay. Check "Total to pay".',
+          'Press "Pay". The payment window opens; follow its steps to pay.',
           'When payment is confirmed, the list updates. If something is still unpaid it stays on the screen.',
         ],
         tips: [

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Box, Button, Popover, TextField, Tooltip, Typography } from '@mui/material';
 import PublicIcon from '@mui/icons-material/Public';
 import { apis } from '../services/commonServices';
@@ -13,10 +13,13 @@ const ALL = 'All time zones';
  * fresh each time and shown first as "recommended", then every zone the browser knows. Picking one saves it
  * on the member's account (PUT /users/timezone) - no separate settings page.
  */
-export default function TimeZoneMenu() {
+export default function TimeZoneMenu({ anchorEl, onClose }) {
+  // With onClose the list is opened from elsewhere (the phone's 3-dot menu): only the list is drawn, next to anchorEl.
+  const controlled = typeof onClose === 'function';
   const timezone = useTimeZoneStore((state) => state.timezone);
   const setTimezone = useTimeZoneStore((state) => state.setTimezone);
-  const [anchor, setAnchor] = useState(null);
+  const [ownAnchor, setAnchor] = useState(null);
+  const anchor = controlled ? anchorEl : ownAnchor;
   const [recommended, setRecommended] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -36,7 +39,11 @@ export default function TimeZoneMenu() {
     setRecommended(browserTimeZone()); // read when it is opened, so a device that moved to another zone shows the new one
     setAnchor(event.currentTarget);
   };
-  const closeMenu = () => setAnchor(null);
+  const closeMenu = () => (controlled ? onClose() : setAnchor(null));
+  // opened from outside: read this device's zone as it opens
+  useEffect(() => {
+    if (controlled && anchorEl) setRecommended(browserTimeZone());
+  }, [controlled, anchorEl]);
 
   const choose = async (option) => {
     if (!option || saving) return;
@@ -58,6 +65,7 @@ export default function TimeZoneMenu() {
 
   return (
     <>
+      {!controlled && (
       <Tooltip title={`Time zone: ${timeZoneLabel(current)}`}>
         <Button color="inherit" size="small" onClick={openMenu} startIcon={<PublicIcon />} sx={{ mr: 1, textTransform: 'none', minWidth: 0 }}>
           <Box component="span" sx={{ display: { xs: 'none', md: 'inline' }, maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -65,6 +73,7 @@ export default function TimeZoneMenu() {
           </Box>
         </Button>
       </Tooltip>
+      )}
 
       <Popover
         open={Boolean(anchor)}

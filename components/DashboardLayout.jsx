@@ -12,7 +12,7 @@ import TimeZoneMenu from './TimeZoneMenu';
 import {
   Box, Drawer as MuiDrawer, AppBar as MuiAppBar, Toolbar, List, CssBaseline,
   Typography, Divider, IconButton, Button, ListItem, ListItemButton, ListItemIcon,
-  ListItemText, Tooltip, useMediaQuery, Collapse, Breadcrumbs
+  ListItemText, Tooltip, useMediaQuery, Collapse, Breadcrumbs, Menu, MenuItem
 } from '@mui/material';
 
 // Icons
@@ -24,6 +24,11 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import PublicIcon from '@mui/icons-material/Public';
+import PaletteIcon from '@mui/icons-material/Palette';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
 import * as Icons from '@mui/icons-material';
 import useRefreshStore from '../store/useRefreshStore';
 import { apis } from '../services/commonServices';
@@ -122,6 +127,11 @@ export default function DashboardLayout({ children, currentUser }) {
   // no explicit choice is open only if the current page is inside it, so
   // landing on /pharmacy/inventory shows Pharmacy expanded without any effect.
   const [groupToggles, setGroupToggles] = React.useState({});
+  // phone top bar: one 3-dot button holds Docs, time zone, light/dark, colour theme, refresh and logout
+  const moreButtonRef = React.useRef(null);
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const [tzOpen, setTzOpen] = React.useState(false);
+  const [paletteOpen, setPaletteOpen] = React.useState(false);
   const isGroupExpanded = (group) =>
     groupToggles[group.label] ?? group.children.some((child) => child.path === router.pathname);
 
@@ -282,9 +292,46 @@ export default function DashboardLayout({ children, currentUser }) {
             </IconButton>
 
             <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-              MediSoft Dashboard
+              {currentUser?.name || 'MediSoft'}
             </Typography>
 
+            {isSmallScreen ? (
+              <>
+                <IconButton color="inherit" ref={moreButtonRef} onClick={() => setMoreOpen(true)} aria-label="More options" edge="end">
+                  <MoreVertIcon />
+                </IconButton>
+                <Menu anchorEl={moreButtonRef.current} open={moreOpen} onClose={() => setMoreOpen(false)}>
+                  <MenuItem component="a" href="/docs" target="_blank" rel="noopener" onClick={() => setMoreOpen(false)}>
+                    <ListItemIcon><MenuBookIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="Docs" />
+                  </MenuItem>
+                  <MenuItem onClick={() => { setMoreOpen(false); setTzOpen(true); }}>
+                    <ListItemIcon><PublicIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="Time zone" />
+                  </MenuItem>
+                  <MenuItem onClick={() => { setMoreOpen(false); useThemeStore.getState().toggleMode(); }}>
+                    <ListItemIcon>{themeMode === 'dark' ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}</ListItemIcon>
+                    <ListItemText primary={themeMode === 'dark' ? 'Light mode' : 'Dark mode'} />
+                  </MenuItem>
+                  <MenuItem onClick={() => { setMoreOpen(false); setPaletteOpen(true); }}>
+                    <ListItemIcon><PaletteIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="Color theme" />
+                  </MenuItem>
+                  <MenuItem disabled={isGlobalRefreshing} onClick={() => { setMoreOpen(false); triggerRefresh(); }}>
+                    <ListItemIcon><RefreshIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="Refresh data" />
+                  </MenuItem>
+                  <Divider />
+                  <MenuItem onClick={() => { setMoreOpen(false); handleLogout(); }}>
+                    <ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary="Logout" />
+                  </MenuItem>
+                </Menu>
+                <TimeZoneMenu anchorEl={tzOpen ? moreButtonRef.current : null} onClose={() => setTzOpen(false)} />
+                <ThemeMenu roleThemeKey={roleThemeKey} paletteAnchor={paletteOpen ? moreButtonRef.current : null} onPaletteClose={() => setPaletteOpen(false)} />
+              </>
+            ) : (
+              <>
             {/* Action Buttons */}
             {/* User guide: a public page (works without login), opened in its own tab so the member keeps their place here. */}
             <Tooltip title="Open the user guide (Docs)">
@@ -325,6 +372,8 @@ export default function DashboardLayout({ children, currentUser }) {
                 <LogoutIcon />
               </IconButton>
             </Tooltip>
+              </>
+            )}
 
           </Toolbar>
         </AppBar>
