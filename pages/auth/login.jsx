@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { useRouter } from 'next/router';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import Grid from '@mui/material/Grid2';
 import {
   TextField,
   Card,
   CardContent,
   Typography,
+  Link,
   Box
 } from '@mui/material';
 import { apis } from "../../services/commonServices";
@@ -54,14 +55,15 @@ export default function LoginPage() {
         alignItems="center"
         flexGrow={1}
         bgcolor="#f4f6f8" // Subtle background color to make the white card pop
+        sx={{ px: 2, py: { xs: 3, sm: 4 } }} // side gap so the card never touches the screen edge on a phone
       >
       <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '400px' }}>
-        <Card sx={{ boxShadow: 4, borderRadius: 2, p: 2 }}>
-          <CardContent>
-            <Grid container spacing={3} justifyContent="center">
+        <Card sx={{ boxShadow: 4, borderRadius: 3 }}>
+          <CardContent sx={{ p: { xs: 2.5, sm: 4 }, '&:last-child': { pb: { xs: 2.5, sm: 4 } } }}>
+            <Grid container spacing={{ xs: 2.5, sm: 3 }} justifyContent="center">
 
               <Grid size={{ xs: 12 }} textAlign="center">
-                <Typography variant="h4" fontWeight="bold" color="primary" gutterBottom>
+                <Typography component="h1" variant="h4" fontWeight="bold" color="primary" gutterBottom sx={{ fontSize: { xs: '1.75rem', sm: '2.125rem' } }}>
                   Hospital Portal
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
@@ -98,14 +100,14 @@ export default function LoginPage() {
                 />
               </Grid>
 
-              <Grid size={{ xs: 12 }} mt={2}>
+              <Grid size={{ xs: 12 }} mt={{ xs: 0, sm: 1 }}>
                 <CardActionButton type="submit" disabled={isLoggingIn}>
                   Login
                 </CardActionButton>
               </Grid>
 
               <Grid size={{ xs: 12 }} textAlign="center">
-                <Link href="/auth/reset-password" style={{ fontSize: 14 }}>
+                <Link component={NextLink} href="/auth/reset-password" variant="body2" underline="hover">
                   Forgot password?
                 </Link>
               </Grid>

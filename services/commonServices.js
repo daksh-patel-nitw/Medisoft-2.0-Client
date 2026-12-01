@@ -8,7 +8,7 @@ export const apis = {
   getRequest: (url, params = {}) => client.get(url, { params }),
   postRequest: (url, data) => client.post(url, data),
   // A POST that only reads (search, lookups): same client and cookies, but no progress overlay.
-  postReadRequest: (url, data) => client.post(url, data, { skipProgress: true }),
+  postReadRequest: (url, data) => client.post(url, data, { skipProgress: true, retry: true }),
   putRequest: (url, data) => client.put(url, data),
   patchRequest: (url, data) => client.patch(url, data),
   deleteRequest: (url) => client.delete(url),

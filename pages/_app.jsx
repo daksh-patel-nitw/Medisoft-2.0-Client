@@ -1,12 +1,13 @@
 
 import { useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, GlobalStyles } from '@mui/material';
 import DashboardLayout from '../components/DashboardLayout';
 import Router from 'next/router';
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, Slide } from 'react-toastify';
 import axios from 'axios';
 import { hasAccess } from '../utils/permissions.util';
-import GlobalProgress from '../components/GlobalProgress';
+import GlobalProgress, { TopProgress } from '../components/GlobalProgress';
+import PageSkeleton from '../components/PageSkeleton';
 import AppFooter from '../components/AppFooter';
 import { apiBase, proxyKeyHeader } from '../services/apiBase';
 import { ThemeProvider } from '@mui/material/styles';
@@ -14,6 +15,42 @@ import { createAppTheme } from '../utils/themes.util';
 
 // Pages outside the dashboard (login, landing, guide) use the same Sky Blue theme as the default dashboard theme.
 const publicTheme = createAppTheme('skyBlue');
+
+// Toast look: a white card with a coloured edge, centred at the top on every screen size (react-toastify's own phone
+// layout stretches it edge to edge). It slides down from the top (Slide transition below).
+const toastStyles = {
+  ':root': {
+    '--toastify-color-success': '#2E7D32',
+    '--toastify-color-error': '#C62828',
+    '--toastify-color-warning': '#ED6C02',
+    '--toastify-color-info': '#0277BD',
+    '--toastify-font-family': 'inherit',
+  },
+  '.Toastify .Toastify__toast-container': {
+    top: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+    left: '50%',
+    right: 'auto',
+    transform: 'translateX(-50%)',
+    width: 'min(480px, calc(100vw - 24px))',
+    padding: 0,
+    margin: 0,
+  },
+  '.Toastify .Toastify__toast': {
+    margin: '0 0 8px',
+    borderRadius: 10,
+    padding: '8px 12px',
+    minHeight: 48,
+    fontSize: 14,
+    lineHeight: 1.4,
+    boxShadow: '0 8px 24px rgba(15, 23, 42, 0.16)',
+    border: '1px solid rgba(15, 23, 42, 0.08)',
+  },
+  '.Toastify .Toastify__toast--success': { borderLeft: '4px solid var(--toastify-color-success)' },
+  '.Toastify .Toastify__toast--error': { borderLeft: '4px solid var(--toastify-color-error)' },
+  '.Toastify .Toastify__toast--warning': { borderLeft: '4px solid var(--toastify-color-warning)' },
+  '.Toastify .Toastify__toast--info': { borderLeft: '4px solid var(--toastify-color-info)' },
+  '.Toastify .Toastify__progress-bar': { height: 3 },
+};
 
 // GET /users/currentuser with whatever cookies the caller can send.
 const fetchCurrentUser = async (headers = {}) => {
@@ -24,6 +61,25 @@ const fetchCurrentUser = async (headers = {}) => {
 const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPending }) => {
   const layoutType = Component.layout || 'default';
   const [browserUser, setBrowserUser] = useState(null);
+  // True while another page is being opened. Next.js runs the sign-in check (getInitialProps below) before it swaps
+  // the page, so this covers that wait: inside the dashboard the page area shows a skeleton, elsewhere the top bar.
+  const [navigating, setNavigating] = useState(false);
+
+  useEffect(() => {
+    const pathOf = (url) => String(url).split(/[?#]/)[0];
+    const start = (url) => {
+      if (pathOf(url) !== pathOf(Router.asPath)) setNavigating(true);
+    };
+    const stop = () => setNavigating(false);
+    Router.events.on('routeChangeStart', start);
+    Router.events.on('routeChangeComplete', stop);
+    Router.events.on('routeChangeError', stop);
+    return () => {
+      Router.events.off('routeChangeStart', start);
+      Router.events.off('routeChangeComplete', stop);
+      Router.events.off('routeChangeError', stop);
+    };
+  }, []);
 
   // On a full page load (refresh, typed URL) the check below runs on the Next server, which only
   // sees the login cookie when the browser sent it to the Next host. When the API lives on another
@@ -68,33 +124,33 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
     // Sign-in check in progress: a blank page with the slim top bar.
     return (
       <Box sx={{ height: '100dvh', bgcolor: '#f4f6f8' }}>
-        <GlobalProgress authPending />
+        <TopProgress active />
       </Box>
     );
   }
 
   return (
     <>
+      <GlobalStyles styles={toastStyles} />
       <GlobalProgress />
+      <TopProgress active={navigating && layoutType !== 'dashboard'} />
       <ToastContainer
         position="top-center"
-        autoClose={5000}
+        transition={Slide}
+        autoClose={4000}
+        limit={3}
         hideProgressBar={false}
-        closeOnClick={false}
+        closeOnClick
         rtl={false}
         pauseOnFocusLoss={false}
         draggable={false}
-        pauseOnHover={false}
+        pauseOnHover
         theme="light"
-        // Wider on laptop/desktop screens (react-toastify defaults to 320px); on phones
-        // its own media query still makes the toast full width.
-        // Min height is also lowered (default 64px) so short messages get a slimmer toast.
-        style={{ '--toastify-toast-width': 'min(560px, 92vw)', '--toastify-toast-min-height': '44px' }}
       />
 
       {layoutType === 'dashboard' ? (
         <DashboardLayout currentUser={currentUser}>
-          <Component currentUser={currentUser} {...pageProps} />
+          {navigating ? <PageSkeleton /> : <Component currentUser={currentUser} {...pageProps} />}
         </DashboardLayout>
       ) : (
         // Page on top, footer strip at the end - login, the public landing page, etc.
