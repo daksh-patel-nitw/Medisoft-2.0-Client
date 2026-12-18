@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import useApiLoadingStore from '../store/useApiLoadingStore';
 import { apiBase } from './apiBase';
 import { clearSessionStorage } from '../utils/localPrefs';
+import useAuthStore from '../store/useAuthStore';
 
 const baseURL = apiBase();
 
@@ -101,6 +102,7 @@ const applyInterceptors = (instance) => {
         // first-login) expect a 401 ("Invalid credentials"), so they fall through to the normal toast below.
         if (status === 401 && !window.location.pathname.startsWith('/auth/')) {
           clearSessionStorage(); // keeps the member's saved theme
+          useAuthStore.getState().clear(); // the session ended: the member is no longer verified
           notify('error', data?.message || MESSAGES.expired);
           if (!redirectingToLogin) {
             redirectingToLogin = true;

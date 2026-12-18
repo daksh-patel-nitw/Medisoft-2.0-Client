@@ -7,7 +7,8 @@ import { ToastContainer, Slide } from 'react-toastify';
 import axios from 'axios';
 import { hasAccess } from '../utils/permissions.util';
 import GlobalProgress, { TopProgress } from '../components/GlobalProgress';
-import PageSkeleton from '../components/PageSkeleton';
+import { getPageSkeleton } from '../components/skeletons/pageSkeletons';
+import useAuthStore, { VERIFIED_FRESH_MS } from '../store/useAuthStore';
 import AppFooter from '../components/AppFooter';
 import { apiBase, proxyKeyHeader } from '../services/apiBase';
 import { ThemeProvider } from '@mui/material/styles';
@@ -58,19 +59,53 @@ const fetchCurrentUser = async (headers = {}) => {
   return response?.data?.data ?? null;
 };
 
+// The member the app verified recently in this browser tab (see useAuthStore), or null.
+const freshVerifiedUser = () => {
+  const { user, verifiedAt } = useAuthStore.getState();
+  return user && Date.now() - verifiedAt < VERIFIED_FRESH_MS ? user : null;
+};
+
+// Opening a page does not wait for the check when the member was verified a moment ago: the page opens and this runs
+// beside it. If the session has ended or the permission is gone, the member is sent to the unauthorized page, as before.
+const recheckInBackground = (requiredPermissions) => {
+  fetchCurrentUser()
+    .then((user) => {
+      if (!user || (requiredPermissions && !hasAccess(user.permissions, requiredPermissions))) {
+        useAuthStore.getState().clear();
+        Router.replace('/unauthorized');
+      } else {
+        useAuthStore.getState().setUser(user);
+      }
+    })
+    .catch((err) => {
+      // 401 = the session ended. Anything else (the network) says nothing about the member: keep the page, the next click checks again.
+      if (err?.response?.status === 401) {
+        useAuthStore.getState().clear();
+        Router.replace('/unauthorized');
+      }
+    });
+};
+
 const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPending }) => {
   const layoutType = Component.layout || 'default';
   const [browserUser, setBrowserUser] = useState(null);
-  // True while another page is being opened. Next.js runs the sign-in check (getInitialProps below) before it swaps
-  // the page, so this covers that wait: inside the dashboard the page area shows a skeleton, elsewhere the top bar.
-  const [navigating, setNavigating] = useState(false);
+  // The address of the page being opened, while one is (null otherwise). Next.js loads the page - and, when the member
+  // was not verified a moment ago, runs the sign-in check (getInitialProps below) - before it swaps the page. Inside the
+  // dashboard that wait shows the skeleton of THAT page (components/skeletons); a page without one keeps the current
+  // page in view with the slim top bar.
+  const [navigatingTo, setNavigatingTo] = useState(null);
+  // The member as last verified in this tab (set from the browser only - see useAuthStore).
+  const storeUser = useAuthStore((state) => state.user);
+  useEffect(() => {
+    if (serverUser) useAuthStore.getState().setUser(serverUser);
+  }, [serverUser]);
 
   useEffect(() => {
     const pathOf = (url) => String(url).split(/[?#]/)[0];
     const start = (url) => {
-      if (pathOf(url) !== pathOf(Router.asPath)) setNavigating(true);
+      if (pathOf(url) !== pathOf(Router.asPath)) setNavigatingTo(pathOf(url));
     };
-    const stop = () => setNavigating(false);
+    const stop = () => setNavigatingTo(null);
     Router.events.on('routeChangeStart', start);
     Router.events.on('routeChangeComplete', stop);
     Router.events.on('routeChangeError', stop);
@@ -101,6 +136,7 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
       if (!user || (required && !hasAccess(user.permissions, required))) {
         Router.replace('/unauthorized');
       } else {
+        useAuthStore.getState().setUser(user);
         setBrowserUser(user);
       }
     })();
@@ -109,7 +145,9 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
     };
   }, [authPending, Component]);
 
-  const currentUser = authPending ? browserUser : serverUser;
+  // the member as last verified (kept fresh by the background re-checks), else what this page load returned
+  const currentUser = authPending ? browserUser : storeUser ?? serverUser;
+  const pageSkeleton = navigatingTo ? getPageSkeleton(navigatingTo) : null;
 
   // Fire-and-forget heartbeat, the first thing any page does on load: wakes
   // a sleeping Render instance early so the real request that follows
@@ -133,7 +171,7 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
     <>
       <GlobalStyles styles={toastStyles} />
       <GlobalProgress />
-      <TopProgress active={navigating && layoutType !== 'dashboard'} />
+      <TopProgress active={Boolean(navigatingTo) && (layoutType !== 'dashboard' || !pageSkeleton)} />
       <ToastContainer
         position="top-center"
         transition={Slide}
@@ -150,7 +188,7 @@ const AppComponent = ({ Component, pageProps, currentUser: serverUser, authPendi
 
       {layoutType === 'dashboard' ? (
         <DashboardLayout currentUser={currentUser}>
-          {navigating ? <PageSkeleton /> : <Component currentUser={currentUser} {...pageProps} />}
+          {pageSkeleton ?? <Component currentUser={currentUser} {...pageProps} />}
         </DashboardLayout>
       ) : (
         // Page on top, footer strip at the end - login, the public landing page, etc.
@@ -191,16 +229,24 @@ AppComponent.getInitialProps = async (appContext) => {
         return { pageProps: {}, currentUser: null, authPending: true };
       }
 
-      // 3. Make the auth check with the forwarded cookies
-      // On the Next server this call comes from the host, not the visitor, so the API would see the
-      // host's address for every visitor (shared rate limit, wrong audit IP). Pass the visitor's address on.
-      // (Behind a proxy that header holds it; with no proxy in front the connection's own address is the visitor.)
-      const forwardedFor = isServer
-        ? appContext.ctx.req?.headers['x-forwarded-for'] || appContext.ctx.req?.socket?.remoteAddress
-        : undefined;
-      currentUser = await fetchCurrentUser(isServer ? { cookie, ...proxyKeyHeader(), ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}) } : {});
-      if (currentUser) {
-        console.log('Auth Success:', currentUser.name, ' User');
+      // 3. Make the auth check with the forwarded cookies - unless this browser tab verified the member a moment ago:
+      // then the page opens straight away and the check runs quietly beside it (the API checks every request anyway).
+      const verifiedRecently = isServer ? null : freshVerifiedUser();
+      if (verifiedRecently) {
+        currentUser = verifiedRecently;
+        recheckInBackground(requiredPermissions);
+      } else {
+        // On the Next server this call comes from the host, not the visitor, so the API would see the
+        // host's address for every visitor (shared rate limit, wrong audit IP). Pass the visitor's address on.
+        // (Behind a proxy that header holds it; with no proxy in front the connection's own address is the visitor.)
+        const forwardedFor = isServer
+          ? appContext.ctx.req?.headers['x-forwarded-for'] || appContext.ctx.req?.socket?.remoteAddress
+          : undefined;
+        currentUser = await fetchCurrentUser(isServer ? { cookie, ...proxyKeyHeader(), ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}) } : {});
+        if (currentUser) {
+          console.log('Auth Success:', currentUser.name, ' User');
+          if (!isServer) useAuthStore.getState().setUser(currentUser); // browser only: the store is shared by every visitor on the server
+        }
       }
 
     } catch (err) {

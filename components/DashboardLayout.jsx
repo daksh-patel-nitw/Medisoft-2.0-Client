@@ -6,6 +6,7 @@ import { getSidebarMenu, getStandaloneMenu, SIDEBAR_GROUPS } from '../utils/side
 import { createAppTheme, getThemeKeyForRole } from '../utils/themes.util';
 import { clearSessionStorage } from '../utils/localPrefs';
 import useThemeStore from '../store/useThemeStore';
+import useAuthStore from '../store/useAuthStore';
 import useTimeZoneStore from '../store/useTimeZoneStore';
 import ThemeMenu from './ThemeMenu';
 import TimeZoneMenu from './TimeZoneMenu';
@@ -185,6 +186,7 @@ export default function DashboardLayout({ children, currentUser }) {
   // ==========================================
   const handleLogout = async () => {
     clearSessionStorage(); // keeps the member's saved theme
+    useAuthStore.getState().clear();
     await apis.postRequest('/auth/logout');
     router.replace('/auth/login');
   };

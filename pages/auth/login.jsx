@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { apis } from "../../services/commonServices";
 import CardActionButton from "../../components/CardActionButton";
+import useAuthStore from '../../store/useAuthStore';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,6 +32,8 @@ export default function LoginPage() {
       // 'FTLG' marker when the account still has its temporary password).
       // Every protected page loads the current user itself.
       const result = await apis.postRequest('/auth/login', formValues);
+      // a new sign-in: forget who was verified before (someone else may have used this tab), so the first page verifies this member
+      useAuthStore.getState().clear();
 
       if (result === 'FTLG') {
         // Only the username is handed over (sessionStorage, never the URL);
